@@ -36,5 +36,9 @@ Glaiza approved the first plan on condition that Claude checked two claims.
 - *A lazy Checker that lost nothing:* Glaiza asked for a second strict review. Claude tried a Checker that answers "A" to everything. It kept its points, no quiz was signed off, and none of the documents said so. Glaiza approved a fix: the network now lets a second Checker look, and the first one loses 30 points if the second agrees with the key. The useless-questions attack still gets through.
 - *Useless questions, fixed:* Glaiza asked if the weaknesses in the proposal could be improved, and approved Claude's plan to fix this one. The Checker had to pick a letter even when no option made sense. It can now answer "none". The rule was worded once and recorded once: both Checkers said "none" to all 5 useless questions, and the honest quizzes still match 5 of 5. The questions in the attack didn't change. Its report used to count passing the code check as a success. It now counts whether the quiz is signed off, and still says that code alone lets it in.
 
+## 2026-12-28: The public website came back
+- Glaiza had cut it to make room for the spare agents, and asked for it again once those were done. Claude built an online copy where every open page has its own network. Glaiza deployed it.
+- *What was wrong:* while the online copy loaded, it only showed a line of small text in the corner. Claude had not improved that. Glaiza saw it on the first deploy and asked for a loading screen, which was added.
+
 ## 2026-12-28: What Glaiza checked personally
 - Used the dashboard, ran the three attacks, read the main code, and compared quiz questions with their source texts.

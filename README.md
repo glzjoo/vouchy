@@ -6,6 +6,8 @@ Built for the Dumroo Hackathon 2026, Problem 2.
 
 ![The dashboard after the bad work attack. Version 1 was blocked: Mallory went from 10 points to minus 20, and the Checker that vouched for it went from 60 to 55. Version 2 was blocked: Trudy stayed at 0. Version 3 was blocked: the Checker went from 55 to 25.](docs/dashboard.png)
 
+**Try it online:** https://vouchy-flax.vercel.app. Nothing to install. Every open page gets its own network, so visitors can't affect each other. It starts fresh after 5 minutes. The online copy only has the dashboard's buttons and recorded AI answers.
+
 ## Setup
 
 You need [Node.js](https://nodejs.org) 22.13 or later. No API key, account or database is needed.
@@ -54,7 +56,7 @@ Each command prints what the bad agent tried, how the network answered, and the 
 | `npm run attack:fake-reviews` | 20 fake accounts with one owner, then 20 with 20 owners, then an insider that a fake teacher hires 8 times | All refused. Every fake account stays at 0. The Quizmaker keeps its 70. |
 | `npm run attack:bad-work` | An agent earns some trust, then hands in invented quotes and a wrong answer key. A second agent uses real quotes with useless questions. Then the trusted Checker answers "A" to everything | Invented quotes: refused. The attacker drops from 10 to -20, its voucher loses 15, and another agent finishes the quiz. Useless questions: **got through at first, now fixed.** Two Checkers say no option fits, the quiz is flagged for Ana, and that attacker stays at 0. Lazy Checker: caught by a second Checker. It drops from 55 to 25, and the quiz is still signed off. |
 
-**You can also attack it yourself.** With `npm run dev` running, send a signed message to `POST http://localhost:3000/api/messages`. It goes through the same check as every agent's message and shows up in the live activity. The format is in [src/network/types.ts](src/network/types.ts).
+**You can also attack it yourself**, on your own computer. With `npm run dev` running, send a signed message to `POST http://localhost:3000/api/messages`. It goes through the same check as every agent's message and shows up in the live activity. The format is in [src/network/types.ts](src/network/types.ts).
 
 **The attack that got through.** A quiz can use real quotes and still ask "What is the capital of France?". Code only checks that each answer is backed by a real quote. At first the Checker had to pick a letter, so it picked the option it saw in the text, 5 times out of 5, and the attacker gained 10 points. Now a Checker can answer "none", which never matches the key. The questions in the attack are the same as before. The old result is in [bad-work-before-fix.txt](docs/attack-results/bad-work-before-fix.txt).
 
@@ -109,6 +111,7 @@ More limits, and what was left out on purpose, are in [LEFT_OUT.md](LEFT_OUT.md)
 | `src/attacks/` | The three attacks, held to the same rule |
 | `src/llm/` | The AI connections, live and replay |
 | `web/` | The dashboard |
+| `api/` | The small file that starts the online copy. `npm run dev` doesn't use it |
 
 `src/seed.ts` sets up the made-up owners and agents, and `src/stage.ts` runs what the dashboard shows.
 
