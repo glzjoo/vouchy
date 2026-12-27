@@ -23,16 +23,19 @@ export function Header({ state: { mode, run }, act, showWelcome }: HeaderProps) 
   const running = run?.status === 'running';
   return (
     <header className="masthead">
-      <h1><WordSticker size={36} tilt={-2}>Vouchy</WordSticker></h1>
+      {/* The drawn logo holds each letter several times, so a screen reader gets the plain word instead. */}
+      <h1><span aria-hidden="true"><WordSticker size={36} tilt={-2}>Vouchy</WordSticker></span><span className="sr-only">Vouchy</span></h1>
       <p className="mode">
         <strong>{mode === 'replay' ? 'Replay mode' : 'Live mode'}</strong>
         {mode === 'replay' ? ': recorded AI answers, no API key' : ': calling the AI models now'}
       </p>
-      <button id="show-me-around" className="button-quiet" onClick={showWelcome}>Show me around</button>
-      <div className="stop-controls">
-        {/* It always works. It is only louder while there is something to stop. */}
-        <button className={`button-quiet button-stop ${running ? 'button-stop-loud' : ''}`} onClick={() => act('stop-all')}>Stop all agents</button>
-        <button className="button-quiet" onClick={() => act('reset')}>Reset demo</button>
+      <div className="masthead-buttons">
+        <button id="show-me-around" className="button-quiet" onClick={showWelcome}>Show me around</button>
+        <div className="stop-controls">
+          {/* It always works. It is only louder while there is something to stop. */}
+          <button className={`button-quiet button-stop ${running ? 'button-stop-loud' : ''}`} onClick={() => act('stop-all')}>Stop all agents</button>
+          <button className="button-quiet" onClick={() => act('reset')}>Reset demo</button>
+        </div>
       </div>
     </header>
   );
@@ -103,10 +106,10 @@ function describe({ run, agents }: DashboardState): string {
   return `${name} is running.${newest && skill ? ` ${newest.name} is ${DOING[skill]}.` : ''}`;
 }
 
-const DOING: Record<TaskKind, string> = {
-  read: 'pulling facts from the text',
+export const DOING: Record<TaskKind, string> = {
+  read: 'pulling out the facts',
   quiz: 'writing the questions',
-  check: 'answering the quiz without seeing the key',
+  check: 'answering without the key',
 };
 
 const BLOCKED: Record<number, string> = { 1: 'it', 2: 'both versions' };

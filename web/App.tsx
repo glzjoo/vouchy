@@ -62,17 +62,17 @@ export function App() {
   const openAgent = state.agents.find(({ agentId }) => agentId === openAgentId);
 
   return (
-    <main className="dashboard">
+    <div className="dashboard">
       <Header state={state} act={act} showWelcome={() => setWelcomeOpen(true)} />
-      <div className="workspace">
+      <main className="workspace">
         <TaskBar state={state} problem={problem} act={act}><OpenReport run={state.run} /></TaskBar>
         <Agents state={state} act={act} open={setOpenAgentId} />
         <Results run={state.run} />
-        <AttackBar running={state.run?.status === 'running'} act={act} />
-      </div>
+        <AttackBar run={state.run} act={act} />
+      </main>
       <Activity items={state.activity} />
       {openAgent && <AgentDetails agent={openAgent} close={() => setOpenAgentId(null)} />}
       {welcomeOpen && <Welcome close={() => setWelcomeOpen(false)} takeTour={takeTour} />}
-    </main>
+    </div>
   );
 }
