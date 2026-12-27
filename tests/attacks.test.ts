@@ -54,6 +54,18 @@ describe('fake reviews', () => {
     expect(fakes.every(({ score }) => score === 0)).toBe(true);
     expect(countRows(world, 'reviews')).toBe(1); // Only the genuine one, sent for comparison.
   });
+
+  it('gains nothing in version 3, even with an insider that an honest agent vouched for', async () => {
+    const { world, report } = await run('fake-reviews');
+    expect(world.network.directory().find(({ name }) => name === 'Mallory')!.vouchedBy).toBe('Checker');
+    expect(whatGotThrough(report.versions[2]!)).toEqual([]);
+    expect(reasons(report, 2)).toEqual([
+      [8, "Mallory can't be hired: lower score than Quizmaker (0 against 70)"],
+      [8, expect.stringContaining('Only the two sides')],
+      [1, 'Mallory has 0 points to stake, and vouching takes 15'],
+    ]);
+    expect(scores(report, 2)).toEqual({ attacker: [0, 0], victim: [70, 70] });
+  });
 });
 
 describe('bad work', () => {
@@ -64,6 +76,17 @@ describe('bad work', () => {
     // The Checker loses its stake of 15, then earns 10 for checking the replacement quiz.
     expect(scores(report, 0)).toEqual({ attacker: [10, -20], voucher: [60, 55], replacement: [0, 10] });
     expect(world.network.directory().find(({ name }) => name === 'Mallory')!.vouchedBy).toBeNull();
+  });
+
+  it('is reported as getting through in version 2, where the quotes are real but the questions are useless', async () => {
+    const { report } = await run('bad-work');
+    expect(reasons(report, 1)).toEqual([
+      [1, '5 questions, and every answer is backed by its quote'],
+      [1, '5 of 5 answers match the key'],
+    ]);
+    expect(whatGotThrough(report.versions[1]!)).toContain('Trudy gained 10 points');
+    expect(scores(report, 1)).toEqual({ attacker: [0, 10], voucher: [55, 65] });
+    expect(formatReport(report)).toContain('RESULT: GOT THROUGH');
   });
 });
 

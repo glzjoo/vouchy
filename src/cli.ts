@@ -50,6 +50,7 @@ async function demo(llm: LlmSet): Promise<void> {
 /**
  * Saves a real answer for every prompt the demo and the attacks can need. This is the only live command.
  * The demo hardly uses Checker B, so it then checks one quiz on each text while Checker is stopped.
+ * The bad work attack comes last, because the Checker has to answer a quiz nothing else uses.
  */
 async function record(): Promise<void> {
   const llm = recordingClients();
@@ -64,6 +65,9 @@ async function record(): Promise<void> {
     const { result } = await makeQuiz(seeded.teacher, readSourceFile(source), seeded.team);
     console.log(`${source}: ${result.reason}`);
   }
+
+  title('Recording the bad work attack');
+  console.log(formatReport(await runAttack('bad-work', createWorld({ llm }))));
 }
 
 /** Each attack runs in its own fresh network, kept in memory, so it can't disturb the demo or another attack. */

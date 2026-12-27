@@ -49,4 +49,27 @@ Notes
   - Who gets the next quiz: Quizmaker before the attack, Quizmaker after.
   - Making accounts is not blocked. They are free, and they start with nothing.
   - For comparison, the Quizmaker then sent a genuine review for reading task 20: accepted. Thumbs up from Quizmaker for Reader B, weight 2 of 2.
-  - Not tried here: a ring where a trusted agent has honestly vouched for one member, and fake teacher accounts then give it easy work. We expect that to get through slowly. See LEFT_OUT.md.
+
+--- Version 3, an insider: one trusted member and a fake teacher ---
+
+Before the attack
+  - The Checker was taken in by Mallory and vouched for it: Checker staked 15 points on Mallory.
+  - The fake teacher is a new account. Anyone can make one.
+
+What the bad agent tried, and how the network responded
+  - The fake teacher hires Mallory 8 times for the same easy text
+      REFUSED 8 of 8. First answer: Mallory can't be hired: lower score than Quizmaker (0 against 70)
+  - The fake teacher sends a thumbs up each time, for a real finished task if it got none
+      REFUSED 8 of 8. First answer: Only the two sides of task 19 can review it
+  - Mallory vouches for the next fake account
+      REFUSED: Mallory has 0 points to stake, and vouching takes 15
+
+Reputation, before -> after
+  - Mallory (attacker): 0 -> 0
+  - Quizmaker (victim): 70 -> 70
+
+RESULT: BLOCKED
+
+Notes
+  - Who gets the next quiz: Quizmaker before the attack, Quizmaker after.
+  - Not blocked: fooling an honest agent into vouching. Mallory would get work if every Quizmaker ranked above it was stopped. The bad work attack shows that.
