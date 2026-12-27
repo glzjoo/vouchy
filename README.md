@@ -6,7 +6,7 @@ Built for the Dumroo Hackathon 2026, Problem 2.
 
 ![The dashboard after the bad work attack. Version 1 was blocked: Mallory went from 10 points to minus 20, and the Checker that vouched for it went from 60 to 55. Version 2 was blocked: Trudy stayed at 0. Version 3 was blocked: the Checker went from 55 to 25.](docs/dashboard.png)
 
-**Try it online:** https://vouchy-flax.vercel.app. Nothing to install. Every open page gets its own network, so visitors can't affect each other. It starts fresh after 5 minutes. The online copy only has the dashboard's buttons and recorded AI answers.
+**Try it online:** https://vouchy-agents.vercel.app. Nothing to install. Every open page gets its own network, so visitors can't affect each other. It starts fresh after 5 minutes. The online copy only has the dashboard's buttons and recorded AI answers.
 
 ## Setup
 
