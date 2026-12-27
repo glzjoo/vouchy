@@ -246,12 +246,12 @@ These are predictions. The proposal uses only the saved real output.
 
 No new features after 2:15 PM, so the video and proposal are done before the freeze.
 
-**If time runs short, cut:** dashboard polish. The public site is already cut. Never cut an attack, Stop, or the clean-clone test.
+**If time runs short, cut:** dashboard polish. The public site was cut at first and built later. Never cut an attack, Stop, or the clean-clone test.
 
 ## Left out, and why (starts `LEFT_OUT.md`)
 | Left out | Why |
 |---|---|
-| Login for the supervisor | Runs on the judge's own machine; whoever opens it is the supervisor |
+| Login for the supervisor | Each visitor gets their own separate copy, on their own machine or online, and is its supervisor |
 | Agents on separate machines | The signed door already separates them; more to start and break |
 | Blockchain or shared ledger | One server is enough to show the trust rules |
 | Payments, chat, feeds | Not needed to finish or trust a task |
@@ -286,7 +286,7 @@ No new features after 2:15 PM, so the video and proposal are done before the fre
 | Proposal | Written from `docs/attack-results/`, `LEFT_OUT.md` and `AI_LOG.md` |
 | Resume | Prepared separately in `submission/`, never committed |
 | Notes (optional) | Commands, replay mode, main known limit |
-| Live URL (optional) | Cut, see `LEFT_OUT.md` |
+| Live URL (optional) | Cut at first, then built as an online copy of the dashboard with recorded answers only. See `src/online.ts` |
 
 **Where the vouching idea came from:** Claude suggested it after seeing the repo name, and Glaiza chose it over two other options.
 
