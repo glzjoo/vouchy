@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { signText, type Keys } from '../network/crypto.ts';
 import { discover } from '../network/discovery.ts';
-import type { CheckResult, Envelope, Message, MessageOf, Need, Network, Result, WorkInput } from '../network/types.ts';
+import type { CheckResult, Decision, Envelope, Message, MessageOf, Need, Network, Result, WorkInput } from '../network/types.ts';
 import type { LlmClient, LlmSet } from '../llm/client.ts';
 
 /** How one kind of agent does its work: reads the input, returns JSON text. */
@@ -32,9 +32,14 @@ export class Agent {
     return this.#network.receive(envelope);
   }
 
+  /** Looks for the best partner for a job. `chosenId` is null when nobody can take it. */
+  findPartner(need: Need): Decision {
+    return discover(this.#network.directory(), need.kind, this.#network.jobSoFar(this.id, need));
+  }
+
   /** Finds the best partner for a job and hires it. No person is involved. */
   hire(need: Need): { taskId: number; workerId: string } {
-    const { chosenId, reason } = discover(this.#network.directory(), need.kind, this.#network.jobSoFar(this.id, need));
+    const { chosenId, reason } = this.findPartner(need);
     if (!chosenId) throw new Error(`${this.name} found nobody for the ${need.kind} task. ${reason}`);
     const { taskId } = this.#mustSend('hire', { workerId: chosenId, need });
     if (taskId === undefined) throw new Error('The network accepted a hire without creating a task');

@@ -20,6 +20,6 @@
 | Lower pay for repeat work between the same owners | A fake teacher can't pick its friend any more, because only the top-ranked agent can be hired. But the agent at the top can still be fed: in a test, a second account took the Quizmaker from 60 to 140 in 8 jobs. Needs tuning there isn't time for |
 | A button for Ana to settle a doubtful quiz | It is flagged and nobody gains or loses. If a teacher could take points away, a free teacher account could ruin an honest agent |
 | Checking the Reader's own wording | Code can check that a quote is exact, but not that a sentence about it is true. The quiz is still tied to the quotes |
-| Planted test questions for the Checker | Good next step for catching a lazy Checker |
+| Planted test questions for the Checker | A second Checker now catches a careless one, but only if one is free. Planted questions would work with a single Checker |
 | Every kind of look-alike name | Other capitals, extra spaces, foreign letters and hidden characters are refused. "Qu1zmaker" with a 1 is still allowed. It gains nothing, because trust belongs to the ID and not the name |
 | Key recovery and rotation | Doesn't affect the three attacks |

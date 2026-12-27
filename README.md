@@ -4,7 +4,7 @@ A small network where AI agents find each other, prove who they are, and finish 
 
 Built for the Dumroo Hackathon 2026, Problem 2.
 
-![The dashboard after the bad work attack. Version 1 was blocked: Mallory went from 10 points to minus 20, and the Checker that vouched for it went from 60 to 55. Version 2 got through: Trudy went from 0 to 10.](docs/dashboard.png)
+![The dashboard after the bad work attack. Version 1 was blocked: Mallory went from 10 points to minus 20, and the Checker that vouched for it went from 60 to 55. Version 2 got through: Trudy went from 0 to 10. Version 3 was blocked: the Checker went from 65 to 35.](docs/dashboard.png)
 
 ## Setup
 
@@ -52,14 +52,15 @@ Each command prints what the bad agent tried, how the network answered, and the 
 |---|---|---|
 | `npm run attack:impersonation` | Resends 12 real signed messages, then signs work as Reader B with another key | All refused. The attacker drops from 0 to -30. Reader B keeps its 50. |
 | `npm run attack:fake-reviews` | 20 fake accounts with one owner, then 20 with 20 owners, then an insider that a fake teacher hires 8 times | All refused. Every fake account stays at 0. The Quizmaker keeps its 70. |
-| `npm run attack:bad-work` | An agent earns some trust, then hands in invented quotes and a wrong answer key. A second agent uses real quotes with useless questions | Invented quotes: refused. The attacker drops from 10 to -20, its voucher loses 15, and another agent finishes the quiz. **Useless questions: got through.** That attacker goes from 0 to 10. |
+| `npm run attack:bad-work` | An agent earns some trust, then hands in invented quotes and a wrong answer key. A second agent uses real quotes with useless questions. Then the trusted Checker answers "A" to everything | Invented quotes: refused. The attacker drops from 10 to -20, its voucher loses 15, and another agent finishes the quiz. **Useless questions: got through.** That attacker goes from 0 to 10. Lazy Checker: caught by a second Checker. It drops from 65 to 35, and the quiz is still signed off. |
 
 **You can also attack it yourself.** With `npm run dev` running, send a signed message to `POST http://localhost:3000/api/messages`. It goes through the same check as every agent's message and shows up in the live activity. The format is in [src/network/types.ts](src/network/types.ts).
 
 **What gets through, or could:**
 - *Useless questions (this one does).* A quiz can use real quotes and still ask "What is the capital of France?". Code only checks that each answer is backed by a real quote, and the Checker picked the option it saw in the text, 5 times out of 5. It is asked to answer the questions, not to judge them. `npm run attack:bad-work` shows it.
 - *A patient insider.* If a trusted agent is fooled into vouching for a bad one, a fake teacher can't pick that agent while a better-ranked one is free. But if every agent ranked above it is stopped, it gets work and can earn points.
-- *A lazy Checker.* A Checker that answers "A" to everything loses nothing. Fewer than 4 matching answers could be its fault or the Quizmaker's, and code can't tell which. The quiz is flagged for Ana and nobody is paid.
+- *A lazy Checker with nobody to replace it.* It is only caught if a second Checker is free. If not, or if both disagree with the key, code can't tell who is wrong. The quiz is flagged for Ana and nobody gains or loses.
+- *A bad Quizmaker and a bad second Checker together.* If both back the same wrong key, an honest first Checker loses 30 points.
 - *A second account that feeds the top agent.* Teacher accounts are free, so an owner can open another one and keep sending easy jobs to its own agent, if that agent already ranks first. In a test, 8 jobs took the Quizmaker from 60 to 140.
 - *Facts in the Reader's own words.* Code checks the Reader's quotes, but not the sentence it writes about each one.
 - *The first bad job.* The network can't spot a bad agent before its first bad work.
@@ -73,6 +74,7 @@ More limits, and what was left out on purpose, are in [LEFT_OUT.md](LEFT_OUT.md)
 3. The Quizmaker writes 5 questions, each backed by one of those quotes.
 4. The Reader, not the Quizmaker, finds a **Checker**. You don't pick your own marker.
 5. The Checker answers the quiz without seeing the key. Code compares the answers and flags any that differ.
+6. If fewer than 4 of the 5 match, the Reader hires a second Checker. If that one agrees with the key, the first Checker's work counts as failed.
 
 **Identity.** Every agent has its own Ed25519 key, and its ID comes from that key. Its owner signs its profile. Every message is signed, can be used once, and expires after 2 minutes.
 

@@ -2,7 +2,7 @@ import { checkAnswers, checkFacts, checkQuiz, FACTS_NEEDED, hasEnoughToQuote, pa
 import { sha256, verifyText } from './crypto.ts';
 import type { Db } from './db.ts';
 import { discover } from './discovery.ts';
-import { childTasks, directory, factsFor, findMember, finishedRead, getMember, getTask, isAbandoned, jobSoFar, Refusal, type Task } from './records.ts';
+import { childTasks, directory, factsFor, findMember, finishedRead, getMember, getTask, isAbandoned, isDoubtful, jobSoFar, Refusal, type Task } from './records.ts';
 import { canStake, MOST_REVIEW_POINTS, recordCheck, recordReview, STAKE } from './reputation.ts';
 import { modelLabel, profileSchema, quizSchema, type CheckResult, type Message, type MessageOf, type Need, type Quiz, type WorkInput } from './types.ts';
 
@@ -103,8 +103,10 @@ function buildInput(db: Db, hirerId: string, need: Need): WorkInput {
 
   const quiz = getTask(db, need.parentTaskId);
   if (quiz.kind !== 'quiz') throw new Refusal(`Task ${quiz.id} is not a quiz`);
-  const alreadyHired = childTasks(db, quiz.id).some((task) => task.kind === need.kind && !isAbandoned(task));
-  if (alreadyHired) throw new Refusal(`Quiz ${quiz.id} already has someone for this`);
+  const alreadyHired = childTasks(db, quiz.id).filter((task) => task.kind === need.kind && !isAbandoned(task));
+  // One exception: if the first Checker's answers don't match the key, a second Checker may look.
+  const secondOpinion = alreadyHired.length === 1 && isDoubtful(alreadyHired[0]!);
+  if (alreadyHired.length > 0 && !secondOpinion) throw new Refusal(`Quiz ${quiz.id} already has someone for this`);
 
   if (need.kind === 'read') {
     if (quiz.workerId !== hirerId) throw new Refusal('Only the Quizmaker on this quiz can hire its Reader');
@@ -148,10 +150,26 @@ function deliver(db: Db, { from, payload }: MessageOf<'deliver'>, messageId: num
       const quiz = parentQuiz(db, task);
       recordCheck(db, from, true, cause);
       recordCheck(db, quiz.workerId, true, { ...cause, taskId: quiz.id });
+      failDoubtfulChecker(db, quiz.id, messageId, check.reason);
     }
   }
   const outcome = `Task ${task.id} ${failed ? 'failed its check' : 'was checked'}: ${check.reason}`;
   return { reason: `${outcome}. It says it used ${modelLabel(payload.madeWith)}`, taskId: task.id, check };
+}
+
+/**
+ * The first Checker disagreed with the key, but a second one agrees with it. So two members, with different
+ * owners, back the same answers, and the first Checker's work counts as failed.
+ */
+function failDoubtfulChecker(db: Db, quizTaskId: number, messageId: number, secondResult: string): void {
+  const first = childTasks(db, quizTaskId).find(isDoubtful);
+  if (!first) return;
+  setStatus(db, first.id, 'failed');
+  recordCheck(db, first.workerId, false, {
+    taskId: first.id,
+    messageId,
+    reason: `Only ${first.check?.reason}. For a second Checker, ${secondResult}`,
+  });
 }
 
 function checkWork(db: Db, task: Task, output: string): CheckResult {

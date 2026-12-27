@@ -41,25 +41,46 @@ export async function makeQuiz(teacher: Agent, sourceText: string, team: Team): 
 
     // 4. The Reader finds a Checker. The Quizmaker doesn't pick its own marker.
     // 5. The Checker answers without seeing the key. The network removes it.
-    const check = await hireUntilDone(read.worker, 'check', quiz.taskId, answerQuiz, team);
+    const firstCheck = await hireUntilDone(read.worker, 'check', quiz.taskId, answerQuiz, team);
 
-    // 6. The network has compared the answers with the key. If too few match, a person decides.
+    // 6. The network has compared the answers with the key. If too few match, a second Checker looks.
+    // If that doesn't settle it, the quiz is flagged for the teacher and nobody gains or loses.
+    const check = firstCheck.result.verdict === 'passed' ? firstCheck : await secondOpinion(read.worker, quiz.taskId, firstCheck, team);
     if (check.result.verdict === 'passed') teacher.confirm(quiz.taskId);
     return { quizTaskId: quiz.taskId, readTaskId: read.taskId, readerId: read.worker.id, checkTaskId: check.taskId, result: check.result };
   }
 }
 
+interface PartDone {
+  taskId: number;
+  worker: Agent;
+  result: CheckResult;
+}
+
 /** Hires someone for part of a quiz and waits for the work. If it fails, hires someone else. */
-async function hireUntilDone(hirer: Agent, kind: 'read' | 'check', quizTaskId: number, doWork: DoWork, team: Team) {
+async function hireUntilDone(hirer: Agent, kind: 'read' | 'check', quizTaskId: number, doWork: DoWork, team: Team): Promise<PartDone> {
   for (;;) {
-    const { taskId, workerId } = hirer.hire({ kind, parentTaskId: quizTaskId });
-    const worker = findAgent(team, workerId);
-    worker.accept(taskId);
-    const result = await worker.work(taskId, doWork, team.llm);
-    if (result.verdict === 'failed') continue;
-    if (result.verdict === 'passed') hirer.confirm(taskId);
-    return { taskId, worker, result };
+    const part = await hireOnce(hirer, kind, quizTaskId, doWork, team);
+    if (part.result.verdict !== 'failed') return part;
   }
+}
+
+/** Asks another Checker, if there is one to ask. Otherwise the first result stands. */
+async function secondOpinion(reader: Agent, quizTaskId: number, first: PartDone, team: Team): Promise<PartDone> {
+  while (reader.findPartner({ kind: 'check', parentTaskId: quizTaskId }).chosenId) {
+    const second = await hireOnce(reader, 'check', quizTaskId, answerQuiz, team);
+    if (second.result.verdict !== 'failed') return second;
+  }
+  return first;
+}
+
+async function hireOnce(hirer: Agent, kind: 'read' | 'check', quizTaskId: number, doWork: DoWork, team: Team): Promise<PartDone> {
+  const { taskId, workerId } = hirer.hire({ kind, parentTaskId: quizTaskId });
+  const worker = findAgent(team, workerId);
+  worker.accept(taskId);
+  const result = await worker.work(taskId, doWork, team.llm);
+  if (result.verdict === 'passed') hirer.confirm(taskId);
+  return { taskId, worker, result };
 }
 
 function findAgent(team: Team, id: string): Agent {

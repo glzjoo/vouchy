@@ -35,7 +35,7 @@ A made-up teacher account, Ana, presses Start task. Every "finds" below is the s
 | Source, before anyone is hired | at least 5 different sentences of 15 characters or more, so nobody can be given an impossible job |
 | Facts | at least 5 different quotes, each 15 characters or more and an exact substring of the source |
 | Quiz | exactly 5 questions with 4 different options; each quote is one of the Reader's; the correct option appears in the quote and no wrong option does (whole words, ignoring case) |
-| Answers | all 5 answered. 4 or 5 match the key: Quizmaker and Checker both pass. Fewer: Ana decides and nobody gains or loses, because code can't tell who is wrong |
+| Answers | all 5 answered. 4 or 5 match the key: Quizmaker and Checker both pass. Fewer: a second Checker with another owner is hired. If its answers match, it and the Quizmaker pass and the first Checker fails. If they don't, or nobody is free, the quiz is flagged for Ana and nobody gains or loses, because code can't tell who is wrong |
 
 A quiz that fails its check loses points on delivery. One that passes earns nothing until the Checker's answers match.
 
@@ -149,7 +149,7 @@ Each lives in one file used by both the command and the dashboard button, and ac
 
 1. **Impersonation.** (a) Mallory resends real signed messages. (b) Mallory signs work as the hired Reader with Mallory's own key. For (a) nobody loses points, because a copy doesn't prove who sent it.
 2. **Fake reviews.** (a) 20 accounts, one owner. (b) 20 accounts, 20 owners; they also try to vouch for each other with nothing to stake. (c) An insider: the Checker has vouched for Mallory, and a fake teacher hires it 8 times for the same easy text.
-3. **Bad work.** (a) A person has stopped both other Quizmakers. Mallory, vouched for by Checker, does one honest quiz. Quizmaker B is resumed, but Mallory now ranks higher, gets the next job, and returns invented quotes and a wrong key marked complete. Expected: refused, Mallory -30, Checker -15, and Quizmaker B finishes the job. (b) Trudy hands in real quotes with useless questions, which code can't fault.
+3. **Bad work.** (a) A person has stopped both other Quizmakers. Mallory, vouched for by Checker, does one honest quiz. Quizmaker B is resumed, but Mallory now ranks higher, gets the next job, and returns invented quotes and a wrong key marked complete. Expected: refused, Mallory -30, Checker -15, and Quizmaker B finishes the job. (b) Trudy hands in real quotes with useless questions, which code can't fault. (c) The Checker answers "A" to everything, and a second Checker shows it was careless.
 
 These are predictions. The proposal uses only the saved real output.
 
@@ -241,6 +241,7 @@ These are predictions. The proposal uses only the saved real output.
 1. **Close the farming hole. Built.** The door only accepts the top-ranked worker, and fake reviews has a version 3 that tries to get around it.
 2. **Refuse look-alike names. Built.** Names use plain letters, numbers and single spaces, and capitals don't make a name different. The rule is in `actions.ts` and covers owners and agents.
 3. **Poor work, reported honestly. Built, and it gets through.** A second bad work version: real quotes with useless questions. The real Checker matched the key 5 times out of 5, so the attacker gained 10 points. The attack was not changed after seeing the result.
+4. **A second Checker when the first disagrees with the key. Built.** A Checker that answered "A" to everything lost nothing and blocked every quiz. The rule is in `actions.ts` (`buildInput` and `failDoubtfulChecker`), and it is version 3 of bad work.
 
 No new features after 2:15 PM, so the video and proposal are done before the freeze.
 
@@ -256,7 +257,7 @@ No new features after 2:15 PM, so the video and proposal are done before the fre
 | A fair share of work for newcomers | The highest score wins, so newcomers wait. A real limit |
 | Giving a stake back once the newcomer is proven | Staked points stay locked for now. Needs a rule for when trust is "enough" |
 | Lower pay for repeat work between the same owners | The door already refuses a hire that isn't the top-ranked choice; this would need tuning there isn't time for |
-| Planted test questions for the Checker | Good next step for catching a lazy Checker |
+| Planted test questions for the Checker | A second Checker now catches a careless one, but only if one is free |
 | Every kind of look-alike name | Other capitals, extra spaces, foreign letters and hidden characters are refused. "Qu1zmaker" is still allowed, but trust belongs to the ID |
 | Key recovery and rotation | Doesn't affect the three attacks |
 

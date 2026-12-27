@@ -1,4 +1,5 @@
 import type { Agent } from '../agents/agent.ts';
+import type { Turncoat } from '../agents/turncoat.ts';
 import type { Mode } from '../llm/client.ts';
 import type { Network, ReputationEvent, Result } from '../network/types.ts';
 import type { Seeded } from '../seed.ts';
@@ -11,6 +12,8 @@ export interface AttackSetup extends Seeded {
   /** A person's controls. Only used to set the scene, never by the attacker. */
   stop(agentId: string): void;
   resume(agentId: string): void;
+  /** Makes one of the starting agents turn bad. It keeps its own key, which the attack never sees. */
+  turnBad(agentName: string, badOutput: object): Turncoat;
 }
 
 export interface Report {

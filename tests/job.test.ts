@@ -3,6 +3,7 @@ import { makeQuiz } from '../src/agents/job.ts';
 import { sha256 } from '../src/network/crypto.ts';
 import { directory, getDecision } from '../src/network/records.ts';
 import { eventsOf } from '../src/network/reputation.ts';
+import { turnBad } from '../src/seed.ts';
 import { countRows, fakeLlm, madeWith, SOURCE, startWorld, type TestWorld } from './helpers.ts';
 
 const scores = ({ world }: TestWorld) => Object.fromEntries(directory(world.db).map(({ name, score }) => [name, score]));
@@ -33,6 +34,51 @@ describe('one quiz from start to finish', () => {
     const job = await run(test);
     expect(job.result).toMatchObject({ verdict: 'needs a person', flagged: [1, 2, 3] });
     expect(scores(test)).toMatchObject({ Quizmaker: 0, Checker: 0 });
+  });
+});
+
+describe('a second Checker', () => {
+  const allA = { answers: ['A', 'A', 'A', 'A', 'A'] };
+  /** Checker answers "A" to everything, and Checker B is trusted enough to be asked. */
+  function lazyChecker(llm = fakeLlm()) {
+    const test = startWorld(llm);
+    test.world.markFounding(test.agent('Checker B').id);
+    turnBad(test.world, test, 'Checker', allA);
+    return test;
+  }
+  const checks = ({ world }: TestWorld) => world.db.prepare(`SELECT status FROM tasks WHERE kind = 'check' ORDER BY id`).all().map((row) => row.status);
+
+  it('settles it when the first one disagrees with the key: the careless one pays, the others are paid', async () => {
+    const test = lazyChecker();
+    const job = await run(test);
+    expect(job.result.verdict).toBe('passed');
+    expect(scores(test)).toMatchObject({ Checker: -30, 'Checker B': 10, Quizmaker: 10, Reader: 10 });
+    expect(checks(test)).toEqual(['failed', 'finished']);
+    expect(getDecision(test.world.db, job.checkTaskId).reason).toMatch('Skipped Checker: its owner is already on this job as the Checker');
+  });
+
+  it('leaves it to a person when both disagree with the key, and nobody asks a third', async () => {
+    const test = lazyChecker(fakeLlm({ check: allA }));
+    const job = await run(test);
+    expect(job.result).toMatchObject({ verdict: 'needs a person', flagged: [1, 2, 3, 4, 5] });
+    expect(scores(test)).toMatchObject({ Checker: 0, 'Checker B': 0, Quizmaker: 0 });
+    expect(checks(test)).toEqual(['delivered', 'delivered']);
+    const need = { kind: 'check' as const, parentTaskId: job.quizTaskId };
+    expect(test.agent('Reader').send('hire', { workerId: test.agent('Checker').id, need }).reason).toMatch('already has someone for this');
+  });
+
+  it('is not asked when a person has stopped it, so the first result stands', async () => {
+    const test = lazyChecker();
+    test.world.stop(test.agent('Checker B').id);
+    expect((await run(test)).result).toMatchObject({ verdict: 'needs a person', reason: '0 of 5 answers match the key' });
+    expect(scores(test)).toMatchObject({ Checker: 0, Quizmaker: 0 });
+  });
+
+  it('pays for its own rubbish, and settles nothing with it', async () => {
+    const test = lazyChecker();
+    turnBad(test.world, test, 'Checker B', { answers: [] });
+    expect((await run(test)).result.verdict).toBe('needs a person');
+    expect(scores(test)).toMatchObject({ Checker: 0, 'Checker B': -30, Quizmaker: 0 });
   });
 });
 

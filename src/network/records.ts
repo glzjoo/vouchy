@@ -29,6 +29,11 @@ export function isAbandoned({ status }: Task): boolean {
   return status === 'failed' || status === 'stopped';
 }
 
+/** Too few of this Checker's answers match the key, and nobody has settled yet who is wrong. */
+export function isDoubtful({ status, check }: Task): boolean {
+  return status === 'delivered' && check?.verdict === 'needs a person';
+}
+
 export function findMember(db: Db, id: string): Member | null {
   const owner = db.prepare('SELECT * FROM owners WHERE id = ?').get(id);
   if (owner) {

@@ -102,12 +102,18 @@ const BAD_FACTS = {
   ].map((quote) => ({ fact: quote, quote })),
 };
 
+/** Makes one of the starting agents hand in `badOutput` from now on. It is the same agent with the same key. */
+export function turnBad(world: World, { team, agent }: Seeded, name: string, badOutput: object): Turncoat {
+  const turncoat = new Turncoat(name, world.keysFor(`agent ${name}`), world.network);
+  turncoat.badOutput = JSON.stringify(badOutput);
+  team.agents.set(agent(name).id, turncoat);
+  return turncoat;
+}
+
 /** Ana asks for a quiz, but this time Reader B hands in invented quotes. Returns the task it failed, too. */
-export async function quizWithBadReader(world: World, { teacher, team }: Seeded, sourceText: string) {
-  const readerB = new Turncoat('Reader B', world.keysFor('agent Reader B'), world.network);
-  readerB.badOutput = JSON.stringify(BAD_FACTS);
-  team.agents.set(readerB.id, readerB); // The same agent with the same key. Only its behaviour changes.
-  const job = await makeQuiz(teacher, sourceText, team);
+export async function quizWithBadReader(world: World, seeded: Seeded, sourceText: string) {
+  const readerB = turnBad(world, seeded, 'Reader B', BAD_FACTS);
+  const job = await makeQuiz(seeded.teacher, sourceText, seeded.team);
   if (!readerB.badDelivery) throw new Error('Reader B was not chosen, so nothing went wrong');
   return { job, badTaskId: readerB.badDelivery.taskId };
 }

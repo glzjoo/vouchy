@@ -8,7 +8,7 @@ import { Dialog } from './Dialog.tsx';
 const ATTACKS = [
   { name: 'impersonation', label: 'Run impersonation', tone: 'mustard', plan: 'A bad agent resends real messages, then hands in work under the name of Reader B.' },
   { name: 'fake-reviews', label: 'Run fake reviews', tone: 'mint', plan: '20 fake accounts praise each other. Then they try it with 20 owners, and then with an insider.' },
-  { name: 'bad-work', label: 'Run bad work', tone: 'pink', plan: 'One agent hands in invented quotes. Another uses real quotes, but asks useless questions.' },
+  { name: 'bad-work', label: 'Run bad work', tone: 'pink', plan: 'Invented quotes, then real quotes with useless questions, then a Checker that never reads the quiz.' },
 ] as const;
 
 /** The finished quiz or attack. Before that, what each attack will try. */
@@ -58,6 +58,7 @@ function AttackPlans() {
   );
 }
 
+/** An agent that only stepped in to finish the job is left to the full report, so three versions fit the 660px demo window. */
 function AttackSummary({ attack }: { attack: AttackResult }) {
   return (
     <div className={`card versions ${attack.versions.length > 1 ? 'versions-rows' : ''}`}>
@@ -66,7 +67,7 @@ function AttackSummary({ attack }: { attack: AttackResult }) {
           <Verdict gotThrough={gotThrough} />
           <h3>{title}</h3>
           <ul className="scores">
-            {scores.map((change) => <ScoreChange key={change.name} {...change} />)}
+            {scores.filter(({ role }) => role !== 'replacement').map((change) => <ScoreChange key={change.name} {...change} />)}
           </ul>
         </div>
       ))}

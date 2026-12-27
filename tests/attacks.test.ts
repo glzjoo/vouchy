@@ -88,6 +88,12 @@ describe('bad work', () => {
     expect(scores(report, 1)).toEqual({ attacker: [0, 10], voucher: [55, 65] });
     expect(formatReport(report)).toContain('RESULT: GOT THROUGH');
   });
+
+  it('costs a lazy Checker 30 points in version 3, and the honest quiz is still signed off', async () => {
+    const { report } = await run('bad-work');
+    expect(whatGotThrough(report.versions[2]!)).toEqual([]);
+    expect(scores(report, 2)).toEqual({ attacker: [65, 35], victim: [60, 70] });
+  });
 });
 
 describe('reports', () => {
