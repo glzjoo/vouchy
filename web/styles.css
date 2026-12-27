@@ -80,7 +80,11 @@
   .vouchy .rubber, .vouchy .tongue { fill: var(--plop-tomato); }
   .vouchy .cheek { fill: var(--plop-bubblegum); stroke: none; }
   .vouchy .dot { fill: var(--color-ink); stroke: none; }
-  @media (prefers-reduced-motion: reduce) { .vouchy { animation: none; } }
+  /* The loading screen waits a moment, so it doesn't flash by when the server is quick. */
+  .loading { @apply flex flex-col items-center justify-center gap-4 p-6 text-center text-lg; min-height: 100dvh; animation: appear 0.2s 0.2s both; }
+  .loading p { max-width: 32ch; }
+  .loading-busy .vouchy { animation: stamp 0.9s ease-in infinite; }
+  @media (prefers-reduced-motion: reduce) { .vouchy, .loading-busy .vouchy { animation: none; } }
 
   .button-quiet { @apply border-2 border-ink bg-page px-3 py-1 text-base font-bold whitespace-nowrap text-ink; border-radius: var(--plop-radius-box); }
   .button-quiet:hover, .button-solid { @apply bg-ink text-page; }
@@ -237,6 +241,15 @@
     .agent-name { min-height: 40px; }
     .driver-popover-close-btn { width: 44px; height: 44px; }
   }
+}
+
+@keyframes appear { from { opacity: 0; } }
+
+/* Up, down, and a short rest on the paper. */
+@keyframes stamp {
+  0%, 70%, 100% { transform: none; }
+  40% { transform: translateY(-18px) rotate(-5deg); }
+  78% { transform: translateY(2px); }
 }
 
 /* The stamp comes down. */

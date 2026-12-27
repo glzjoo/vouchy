@@ -6,6 +6,7 @@ import { getState, ONLINE, press } from './api.ts';
 import { Header, TaskBar } from './Controls.tsx';
 import { AttackBar, OpenReport, Results } from './Results.tsx';
 import { startTour } from './tour.ts';
+import { Vouchy } from './Vouchy.tsx';
 import { Welcome } from './Welcome.tsx';
 
 const POLL_MS = 500;
@@ -62,7 +63,7 @@ export function App() {
     window.setTimeout(startTour); // After the welcome has closed.
   };
 
-  if (!state) return <main className="p-6">{problem ?? 'Loading the agents'}</main>;
+  if (!state) return <Loading problem={problem} />;
   const openAgent = state.agents.find(({ agentId }) => agentId === openAgentId);
 
   return (
@@ -78,5 +79,15 @@ export function App() {
       {openAgent && <AgentDetails agent={openAgent} close={() => setOpenAgentId(null)} />}
       {welcomeOpen && <Welcome close={() => setWelcomeOpen(false)} takeTour={takeTour} />}
     </div>
+  );
+}
+
+/** Shown until the server sends the agents. The online copy needs a second or two. */
+function Loading({ problem }: { problem: string | null }) {
+  return (
+    <main className={problem ? 'loading' : 'loading loading-busy'}>
+      <Vouchy mood={problem ? 'worried' : 'working'} size={150} />
+      <p role="status" className={problem ? '' : 'lettering'}>{problem ?? 'Loading the agents'}</p>
+    </main>
   );
 }
