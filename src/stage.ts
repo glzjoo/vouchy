@@ -86,12 +86,22 @@ export class Stage {
   /** Stops whatever is running, throws the network away and builds the same starting state again. */
   reset(): Promise<void> {
     this.ready = this.ready.then(async () => {
-      this.#world.stopAll();
-      await this.#work; // The door now refuses the running job, so this ends at its next message.
-      this.#world.db.close();
+      await this.#end();
       await this.#build();
     });
     return this.ready;
+  }
+
+  /** For the online copy, when a visitor leaves. The stage can't be used after this. */
+  async close(): Promise<void> {
+    await this.ready;
+    await this.#end();
+  }
+
+  async #end(): Promise<void> {
+    this.#world.stopAll();
+    await this.#work; // The door now refuses the running job, so this ends at its next message.
+    this.#world.db.close();
   }
 
   startTask(): void {

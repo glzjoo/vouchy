@@ -10,6 +10,7 @@
   "scripts": {
     "preinstall": "node scripts/need-node.js",
     "dev": "tsx src/server.ts",
+    "build:online": "vite build web --mode online",
     "demo": "tsx src/cli.ts demo",
     "attack:impersonation": "tsx src/cli.ts attack impersonation",
     "attack:fake-reviews": "tsx src/cli.ts attack fake-reviews",
@@ -30,6 +31,7 @@
     "tailwindcss": "4.3.5",
     "tsx": "4.23.16",
     "vite": "8.4.6",
+    "ws": "8.23.4",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -37,6 +39,7 @@
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@types/ws": "8.18.2",
     "eslint": "10.17.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { DashboardState } from '../src/stage.ts';
 import { Activity } from './Activity.tsx';
 import { AgentDetails, Agents } from './Agents.tsx';
-import { getState, press } from './api.ts';
+import { getState, ONLINE, press } from './api.ts';
 import { Header, TaskBar } from './Controls.tsx';
 import { AttackBar, OpenReport, Results } from './Results.tsx';
 import { startTour } from './tour.ts';
@@ -21,7 +21,7 @@ export function App() {
       setState(await getState());
       return true;
     } catch {
-      setProblem('The dashboard can\'t reach the server. Check that "npm run dev" is still running.');
+      setProblem(`The dashboard can't reach the server. ${ONLINE ? 'Check your internet connection.' : 'Check that "npm run dev" is still running.'}`);
       return false;
     }
   }, []);
@@ -31,6 +31,10 @@ export function App() {
     let closed = false;
     let wasDown = false;
     const poll = async () => {
+      if (ONLINE && document.hidden) { // A forgotten tab must not keep the free server busy.
+        timer = window.setTimeout(poll, POLL_MS);
+        return;
+      }
       const reached = await refresh();
       if (reached && wasDown) setProblem(null);
       wasDown = !reached;

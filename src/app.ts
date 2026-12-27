@@ -1,6 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { pressButton } from './buttons.ts';
 import { Refusal } from './network/records.ts';
-import { isAttackName } from './run-attack.ts';
 import { Busy, type Stage } from './stage.ts';
 
 /** The HTTP routes. Each one hands over to the stage, or to the signed door. */
@@ -32,30 +32,8 @@ export function createApp(stage: Stage) {
   });
 
   // For the person supervising. Only the dashboard calls these.
-  app.post('/api/start', (_request, response) => {
-    stage.startTask();
-    response.json({});
-  });
-  app.post('/api/attacks/:name', async (request, response) => {
-    const { name } = request.params;
-    if (!isAttackName(name)) throw new Refusal(`There is no attack called "${name}"`);
-    await stage.startAttack(name);
-    response.json({});
-  });
-  app.post('/api/stop-all', (_request, response) => {
-    stage.stopAll();
-    response.json({});
-  });
-  app.post('/api/agents/:id/stop', (request, response) => {
-    stage.stop(request.params.id);
-    response.json({});
-  });
-  app.post('/api/agents/:id/resume', (request, response) => {
-    stage.resume(request.params.id);
-    response.json({});
-  });
-  app.post('/api/reset', async (_request, response) => {
-    await stage.reset();
+  app.post('/api/*address', async (request, response) => {
+    await pressButton(stage, request.params.address.join('/'));
     response.json({});
   });
 

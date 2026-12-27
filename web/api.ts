@@ -1,12 +1,18 @@
 import type { DashboardState } from '../src/stage.ts';
+import { ask } from './online.ts';
+
+/** True only in the copy built with "npm run build:online". */
+export const ONLINE = import.meta.env.MODE === 'online';
 
 export async function getState(): Promise<DashboardState> {
+  if (ONLINE) return (await ask('state')).state!;
   return read(await fetch('/api/state'));
 }
 
 /** Presses a button on the server. The server decides whether it is allowed. */
-export async function press(path: string): Promise<void> {
-  await read(await fetch(`/api/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }));
+export async function press(address: string): Promise<void> {
+  if (ONLINE) await ask(address);
+  else await read(await fetch(`/api/${address}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }));
 }
 
 async function read<T>(response: Response): Promise<T> {

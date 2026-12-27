@@ -2,6 +2,7 @@ import { Button, WordSticker, type ButtonVariant } from '@plop-ui/react';
 import type { ReactNode } from 'react';
 import type { TaskKind } from '../src/network/types.ts';
 import type { DashboardState, Run } from '../src/stage.ts';
+import { ONLINE } from './api.ts';
 import { moodOf, Vouchy } from './Vouchy.tsx';
 
 export type Act = (path: string) => Promise<void>;
@@ -12,6 +13,8 @@ export const RUN_NAMES = {
   'fake-reviews': 'The fake reviews attack',
   'bad-work': 'The bad work attack',
 };
+
+const REPLAY_NOTE = ONLINE ? 'recorded AI answers. Starts fresh every 5 minutes' : 'recorded AI answers, no API key';
 
 interface HeaderProps {
   state: DashboardState;
@@ -26,8 +29,7 @@ export function Header({ state: { mode, run }, act, showWelcome }: HeaderProps) 
       {/* The drawn logo holds each letter several times, so a screen reader gets the plain word instead. */}
       <h1><span aria-hidden="true"><WordSticker size={36} tilt={-2}>Vouchy</WordSticker></span><span className="sr-only">Vouchy</span></h1>
       <p className="mode">
-        <strong>{mode === 'replay' ? 'Replay mode' : 'Live mode'}</strong>
-        {mode === 'replay' ? ': recorded AI answers, no API key' : ': calling the AI models now'}
+        <strong>{mode === 'replay' ? 'Replay mode' : 'Live mode'}</strong>: {mode === 'replay' ? REPLAY_NOTE : 'calling the AI models now'}
       </p>
       <div className="masthead-buttons">
         <button id="show-me-around" className="button-quiet" onClick={showWelcome}>Show me around</button>
