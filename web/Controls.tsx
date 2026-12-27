@@ -103,10 +103,10 @@ function describe({ run, agents }: DashboardState): string {
   return `${name} is running.${newest && skill ? ` ${newest.name} is ${DOING[skill]}.` : ''}`;
 }
 
-const DOING: Record<TaskKind, string> = {
+export const DOING: Record<TaskKind, string> = {
   read: 'pulling facts from the text',
   quiz: 'writing the questions',
-  check: 'answering the quiz without seeing the key',
+  check: 'answering without the key',
 };
 
 const BLOCKED: Record<number, string> = { 1: 'it', 2: 'both versions' };

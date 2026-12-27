@@ -10,6 +10,7 @@
 @theme {
   --color-ink: var(--plop-ink);
   --color-text: var(--plop-ink-text);
+  --color-muted: var(--plop-ink-soft);
   --color-page: var(--plop-paper);
   --color-rule: var(--plop-periwinkle);
   --color-marigold: var(--plop-mustard);
@@ -50,7 +51,7 @@
   .stop-controls { @apply flex gap-3; }
 
   /* Vouchy, what it says, and the main button. */
-  .taskbar { @apply flex items-center gap-3 px-5 py-2; min-height: 84px; }
+  .taskbar { @apply flex items-center gap-3 px-5 py-1.5; min-height: 76px; }
   .speech { @apply relative flex flex-1 items-center justify-between gap-4 bg-page px-4 py-1.5; min-height: 62px; border: 2.5px solid var(--color-ink); border-radius: var(--plop-radius-box); }
   /* Only the sentence: the report opens from in here too, and must not turn bold. */
   .speech > p { @apply text-lg leading-snug font-bold text-balance whitespace-pre-line; max-height: 100px; overflow-y: auto; }
@@ -74,7 +75,7 @@
   .button-stop { @apply border-refused text-refused; }
   .button-stop:hover, .button-stop-loud { @apply bg-refused text-page; }
   .button-stop-loud:hover { @apply bg-page text-refused; }
-  .button-small { @apply border-2 border-ink bg-page px-1.5 leading-snug font-bold whitespace-nowrap text-ink; border-radius: var(--plop-radius-box); }
+  .button-small { @apply border-2 border-ink bg-page px-2 py-px leading-snug font-bold whitespace-nowrap text-ink; border-radius: var(--plop-radius-box); }
   .button-small:hover { @apply bg-ink text-page; }
 
   /* Three teams, in the order the job passes them. */
@@ -82,51 +83,51 @@
   .counter { @apply relative bg-page; border: 2.5px solid var(--color-ink); border-radius: var(--plop-radius-box); box-shadow: 4px 5px 0 var(--plop-shadow); }
   .counter-title { @apply flex items-baseline justify-between px-3 pt-1.5 pb-1; }
   .counter-reason { @apply border-t-2 border-dashed border-rule px-3 py-1; }
+  .counter-reason p { @apply text-muted; font-size: 14px; }
   /* The arrow in the gap: work moves to the next team. */
   @media (min-width: 768px) {
     .counter + .counter::before { content: '\2192' / ''; @apply absolute text-2xl font-bold text-ink; left: -26px; top: 6px; width: 24px; text-align: center; }
   }
-  .agent { @apply grid items-center gap-x-2 border-t-2 border-dashed border-rule py-0.5 pr-2 pl-2.5; grid-template-columns: 38px 1fr; }
+  .agent { @apply grid items-center gap-x-2 border-t-2 border-dashed border-rule py-0.5 pr-2 pl-2.5; position: relative; grid-template-columns: 38px 1fr; }
   .agent .face { grid-row: span 2; }
+  /* The agent that got the job. The tick and the bar mean it never depends on colour alone. */
+  .agent-hired { background: color-mix(in srgb, var(--color-rule) 30%, var(--color-page)); box-shadow: inset 6px 0 var(--color-ink); }
+  .hired-tick { @apply absolute grid place-items-center rounded-full bg-ink text-page; left: 36px; bottom: 4px; width: 20px; height: 20px; border: 2px solid var(--color-page); font-size: 12px; font-weight: 900; }
   .agent-working { @apply bg-marigold; }
   .agent-stopped { background: repeating-linear-gradient(135deg, var(--color-page) 0 10px, var(--plop-track) 10px 20px); }
   .agent-stopped .face { filter: grayscale(1); opacity: 0.6; }
   .agent-line { @apply flex items-center gap-1.5; }
-  .agent-name { @apply mr-auto text-lg leading-snug font-bold underline decoration-2 underline-offset-4; }
-  .score { @apply leading-none font-bold tabular-nums; font-size: 28px; }
+  .agent-state { @apply mr-auto leading-tight text-muted; font-size: 14px; }
+  .agent-state::first-letter { text-transform: uppercase; }
+  .agent-name { @apply mr-auto text-lg leading-tight font-bold underline decoration-2 underline-offset-4; }
+  .score { @apply leading-none font-bold tabular-nums; font-size: 24px; }
 
-  .results { @apply flex flex-1 flex-col px-5 pt-2.5; }
+  .results { @apply px-5 pt-2.5; }
   .card { @apply bg-page px-4 py-2; border: 2.5px solid var(--color-ink); border-radius: var(--plop-radius-box); box-shadow: 4px 5px 0 var(--plop-shadow); }
   .question-list { @apply mt-1 list-decimal pl-6; }
   .waiting { @apply grid place-items-center border-2 border-dashed border-rule; min-height: 120px; border-radius: var(--plop-radius-box); }
-  /* At the bottom, close to the buttons they explain. */
-  .plans { @apply mt-auto mb-2 grid gap-6 pt-3 md:grid-cols-3; }
-  .Cards_sticky { @apply px-4 pt-5 pb-3; min-height: 124px; }
-  .Cards_stickyBody { font: 400 18px/1.35 var(--font-sans); letter-spacing: 0; }
 
-  .version { @apply grid items-center gap-x-3 gap-y-2 py-1; grid-template-columns: auto 1fr; }
+  /* One row for each version: the verdict, then what was tried above the scores. */
+  .version { @apply grid items-center gap-x-5 gap-y-1 py-1 md:grid-cols-[170px_1fr]; }
+  .version + .version { @apply border-t-2 border-dashed border-rule; }
   .version h3 { @apply leading-tight font-bold; }
-  .version .scores { grid-column: 1 / -1; }
-  .scores { @apply flex flex-wrap gap-x-10 gap-y-2; }
-  .scores li { @apply flex items-center gap-3; }
-  .score-change { @apply flex items-baseline gap-2 leading-none font-bold whitespace-nowrap tabular-nums; font-size: 28px; }
-  .score-change strong { @apply text-lg; }
-  .score-change small { @apply text-base font-normal; }
-  .score-arrow { @apply text-xl; }
-  /* Two or three versions: one row each, with the scores lined up under each other. */
-  @media (min-width: 768px) {
-    .versions-rows { @apply grid gap-x-5 py-0; grid-template-columns: auto 1fr auto auto; }
-    .versions-rows .version, .versions-rows .scores { @apply grid; grid-template-columns: subgrid; }
-    .versions-rows .version { @apply py-px; grid-column: 1 / -1; }
-    /* Tight, so four agents and five scores still fit the 660px demo window. */
-    .versions-rows .scores { @apply gap-y-0.5 leading-tight; grid-column: 3 / -1; }
-    .versions-rows .version + .version { @apply border-t-2 border-dashed border-rule; }
-    .versions-rows .face { @apply hidden; }
-    .versions-rows .score-change { @apply text-lg; }
-  }
+  .scores { @apply flex flex-wrap gap-x-7; }
+  .scores li { @apply flex flex-wrap items-baseline gap-x-2; }
+  .score-change { @apply flex items-baseline gap-1.5 font-bold whitespace-nowrap tabular-nums; }
+  .score-change small { @apply font-normal text-muted; font-size: 14px; }
 
-  .attacks { @apply flex flex-wrap items-center gap-3 px-5 pt-1 pb-3; }
-  .stamp { @apply inline-block justify-self-start border-current bg-page px-2 whitespace-nowrap; font: italic 900 19px/1.3 var(--plop-font-letter); border-width: 3px; border-radius: var(--plop-radius-box); transform: rotate(-2deg); }
+  /* The same three columns as the agents. In a short window it stays at the bottom. */
+  .attacks { @apply px-5 pt-3 pb-3; }
+  .attack-columns { @apply mt-1 grid gap-x-6 gap-y-4 md:grid-cols-3; }
+  .attack-columns li { @apply flex flex-col items-start gap-2; }
+  /* With a result above it, the heading moves beside the buttons to save a line. */
+  @media (min-width: 768px) {
+    .attacks-row { @apply flex items-center justify-between pt-2; }
+    .attacks-row .attack-columns { @apply mt-0 flex; }
+  }
+  .attack-columns .Cards_sticky { --note: var(--color-page); @apply mt-3 w-full flex-1 px-4 pt-5 pb-3; min-height: 0; }
+  .Cards_stickyBody { font: 400 16px/1.35 var(--font-sans); letter-spacing: 0; }
+  .stamp { @apply inline-block justify-self-start border-current bg-page px-2 whitespace-nowrap; font: italic 900 24px/1.25 var(--plop-font-letter); border-width: 3px; border-radius: var(--plop-radius-box); transform: rotate(-2deg); }
 
   .activity { @apply flex min-h-0 flex-col bg-page; border-left: 3px solid var(--color-ink); }
   .activity-title { @apply flex items-baseline justify-between border-b-2 border-rule px-4 py-2; }
@@ -172,6 +173,19 @@
   .report h4 { @apply mt-2 font-bold; }
   .report + .report { @apply mt-5 border-t-2 border-ink; }
   .quiz { @apply mt-2 list-decimal space-y-3 pl-6; }
+}
+
+/* A short window, such as the 1280x660 demo video: the longest result still fits without scrolling. */
+@layer components {
+  @media (max-height: 799px) and (min-width: 1100px) {
+    .masthead { @apply pb-1.5; }
+    .counter-reason { @apply py-0.5; }
+    .counter-reason p { @apply line-clamp-3; } /* The live activity always has the whole reason. */
+    .agent { @apply py-px; }
+    .versions { @apply py-1; }
+    .version { @apply py-0.5; }
+    .attacks { @apply mt-auto pt-1; }
+  }
 }
 
 /* The stamp comes down. */

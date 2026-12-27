@@ -68,7 +68,7 @@ export function App() {
         <TaskBar state={state} problem={problem} act={act}><OpenReport run={state.run} /></TaskBar>
         <Agents state={state} act={act} open={setOpenAgentId} />
         <Results run={state.run} />
-        <AttackBar running={state.run?.status === 'running'} act={act} />
+        <AttackBar run={state.run} act={act} />
       </div>
       <Activity items={state.activity} />
       {openAgent && <AgentDetails agent={openAgent} close={() => setOpenAgentId(null)} />}

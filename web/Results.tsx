@@ -1,37 +1,48 @@
 import { StickyNote } from '@plop-ui/react';
 import { useState } from 'react';
 import type { AttackResult, QuizResult, Run } from '../src/stage.ts';
-import { Face, points, signed } from './Agents.tsx';
+import { points, signed } from './Agents.tsx';
 import { RUN_NAMES, RunButton, type Act } from './Controls.tsx';
 import { Dialog } from './Dialog.tsx';
 
 const ATTACKS = [
-  { name: 'impersonation', label: 'Run impersonation', tone: 'mustard', plan: 'A bad agent resends real messages, then hands in work under the name of Reader B.' },
-  { name: 'fake-reviews', label: 'Run fake reviews', tone: 'mint', plan: '20 fake accounts praise each other. Then they try it with 20 owners, and then with an insider.' },
-  { name: 'bad-work', label: 'Run bad work', tone: 'pink', plan: 'One agent hands in invented quotes. Another uses real quotes, but asks useless questions.' },
+  { name: 'impersonation', label: 'Run impersonation', plan: 'A bad agent resends real messages, then hands in work under the name of Reader B.' },
+  { name: 'fake-reviews', label: 'Run fake reviews', plan: '20 fake accounts praise each other. Then they try it with 20 owners, and then with an insider.' },
+  { name: 'bad-work', label: 'Run bad work', plan: 'One agent hands in invented quotes. Another uses real quotes, but asks useless questions.' },
 ] as const;
 
-/** The finished quiz or attack. Before that, what each attack will try. */
+/** The finished quiz or attack. */
 export function Results({ run }: { run: Run | null }) {
+  if (!hasResult(run) && run?.status !== 'running') return null;
   return (
     <section className="results" aria-label="Result">
       {run?.attack && <AttackSummary attack={run.attack} />}
       {run?.quiz && <QuizSummary quiz={run.quiz} />}
-      {!run?.attack && !run?.quiz && (run?.status === 'running' ? <p className="waiting">The result will show here.</p> : <AttackPlans />)}
+      {!hasResult(run) && <p className="waiting">The result will show here.</p>}
     </section>
   );
 }
 
-export function AttackBar({ running, act }: { running: boolean; act: Act }) {
+/** One column for each attack: what it will try, above the button that runs it. A result takes the place of the notes. */
+export function AttackBar({ run, act }: { run: Run | null; act: Act }) {
+  const running = run?.status === 'running';
+  const showPlans = !running && !hasResult(run);
   return (
-    <section className="attacks" aria-label="Attacks">
-      <h2 className="lettering mr-auto">Attack the network</h2>
-      {ATTACKS.map(({ name, label }) => (
-        <RunButton key={name} label={label} path={`attacks/${name}`} running={running} act={act} variant="mustard" />
-      ))}
+    <section className={`attacks ${showPlans ? '' : 'attacks-row'}`} aria-label="Attacks">
+      <h2 className="lettering">Attack the network</h2>
+      <ul className="attack-columns">
+        {ATTACKS.map(({ name, label, plan }) => (
+          <li key={name}>
+            {showPlans && <StickyNote tilt={0}>{plan}</StickyNote>}
+            <RunButton label={label} path={`attacks/${name}`} running={running} act={act} variant="plain" />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
+
+const hasResult = (run: Run | null) => Boolean(run?.attack ?? run?.quiz);
 
 /** The button next to what Vouchy says, and the window it opens. */
 export function OpenReport({ run }: { run: Run | null }) {
@@ -50,46 +61,43 @@ export function OpenReport({ run }: { run: Run | null }) {
   );
 }
 
-function AttackPlans() {
-  return (
-    <div className="plans">
-      {ATTACKS.map(({ name, tone, plan }) => <StickyNote key={name} tone={tone} tilt={0}>{plan}</StickyNote>)}
-    </div>
-  );
-}
-
 function AttackSummary({ attack }: { attack: AttackResult }) {
   return (
-    <div className={`card versions ${attack.versions.length > 1 ? 'versions-rows' : ''}`}>
+    <div className="card versions">
       {attack.versions.map(({ title, scores, gotThrough }) => (
         <div key={title} className="version">
           <Verdict gotThrough={gotThrough} />
-          <h3>{title}</h3>
-          <ul className="scores">
-            {scores.map((change) => <ScoreChange key={change.name} {...change} />)}
-          </ul>
+          <div>
+            <h3>{title}</h3>
+            <ul className="scores">
+              {scores.map((change) => <ScoreChange key={change.name} {...change} />)}
+            </ul>
+          </div>
         </div>
       ))}
     </div>
   );
 }
 
-function ScoreChange({ name, before, after }: AttackResult['versions'][number]['scores'][number]) {
+function ScoreChange({ name, role, before, after }: AttackResult['versions'][number]['scores'][number]) {
   const change = after - before;
   return (
     <li>
-      <Face name={name} />
-      <div>
-        <p>{name}</p>
-        <p className="score-change">
-          <span className="sr-only">before </span>{points(before)}
-          <span aria-hidden="true" className="score-arrow">{'\u2192'}</span>
-          <span className="sr-only">, after </span>{points(after)}
-          {change === 0 ? <small>no change</small> : <strong className={change < 0 ? 'text-refused' : 'text-signed'}>{signed(change)}</strong>}
-        </p>
-      </div>
+      <span>{name}</span>
+      <span className="score-change">
+        <span className="sr-only">before </span>{points(before)}
+        <span aria-hidden="true">{'\u2192'}</span>
+        <span className="sr-only">, after </span>{points(after)}
+        {change === 0 ? <small>no change</small> : <strong className={colourOf(role, change)}>{signed(change)}</strong>}
+      </span>
     </li>
   );
+}
+
+/** Green is good for the network and red is bad, so an attacker that gains points is red. Its losses stay plain. */
+function colourOf(role: string, change: number): string {
+  if (role === 'attacker') return change > 0 ? 'text-refused' : '';
+  return change > 0 ? 'text-signed' : 'text-refused';
 }
 
 function Verdict({ gotThrough }: { gotThrough: string[] }) {

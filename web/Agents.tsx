@@ -1,7 +1,7 @@
 import { Avatar } from '@plop-ui/react';
 import type { AgentView, DashboardState } from '../src/stage.ts';
 import type { TaskKind } from '../src/network/types.ts';
-import type { Act } from './Controls.tsx';
+import { DOING, type Act } from './Controls.tsx';
 import { Dialog } from './Dialog.tsx';
 
 // In the order the work moves: the Quizmaker hires a Reader, and the Reader hires a Checker.
@@ -47,8 +47,12 @@ export function Agents({ state, act, open }: Props) {
                 />
               ))}
             </ul>
-            {hire && agents.length < ROWS && <p className="counter-reason"><strong>Why:</strong> {hire.reason}</p>}
-            {hidden > 0 && <p className="counter-reason">and {hidden} more new accounts</p>}
+            {(hire || hidden > 0) && (
+              <div className="counter-reason">
+                {hidden > 0 && <p>and {hidden} more new accounts</p>}
+                {hire && <p><strong>Why:</strong> {hire.reason}</p>}
+              </div>
+            )}
           </div>
         );
       })}
@@ -67,20 +71,20 @@ function AgentRow({ agent, hired, showChange, act, open }: RowProps) {
   const { agentId, name, status, score, scoreBefore, openTask } = agent;
   const stopped = status === 'stopped';
   const working = openTask !== null;
+  const doing = agent.skills[0] ? DOING[agent.skills[0]] : 'working';
   const command = stopped ? 'Resume' : 'Stop';
   const change = showChange ? score - scoreBefore : 0;
   return (
-    <li className={`agent ${working ? 'agent-working' : ''} ${stopped ? 'agent-stopped' : ''}`}>
+    <li className={`agent ${hired ? 'agent-hired' : ''} ${working ? 'agent-working' : ''} ${stopped ? 'agent-stopped' : ''}`}>
       <Face name={name} />
+      {hired && <span className="hired-tick"><span aria-hidden="true">{'\u2713'}</span><span className="sr-only">Chosen for this job</span></span>}
       <div className="agent-line">
         <button className="agent-name" onClick={() => open(agentId)}>{name}</button>
         {change !== 0 && <strong className={change > 0 ? 'text-signed' : 'text-refused'}>{signed(change)}</strong>}
         <span className="score">{points(score)}<span className="sr-only"> points</span></span>
       </div>
       <div className="agent-line">
-        <p className="mr-auto">
-          {stopped ? 'Stopped' : working ? `Working on task ${openTask}` : hired ? 'Chosen for this job' : trustOf(agent)}
-        </p>
+        <p className="agent-state">{stopped ? 'Stopped' : working ? doing : trustOf(agent)}</p>
         {/* The full name, "Stop Reader", is there for screen readers and for tests. */}
         <button className="button-small" onClick={() => act(`agents/${agentId}/${command.toLowerCase()}`)}>
           {command}<span className="sr-only"> {name}</span>
