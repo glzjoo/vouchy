@@ -53,7 +53,7 @@
   .taskbar { @apply flex items-center gap-3 px-5 py-2; min-height: 84px; }
   .speech { @apply relative flex flex-1 items-center justify-between gap-4 bg-page px-4 py-1.5; min-height: 62px; border: 2.5px solid var(--color-ink); border-radius: var(--plop-radius-box); }
   /* Only the sentence: the report opens from in here too, and must not turn bold. */
-  .speech > p { @apply text-lg leading-snug font-bold text-balance whitespace-pre-line; }
+  .speech > p { @apply text-lg leading-snug font-bold text-balance whitespace-pre-line; max-height: 100px; overflow-y: auto; }
   .speech::before { content: ''; @apply absolute bg-page; left: -9px; top: 50%; width: 14px; height: 14px; border: solid var(--color-ink); border-width: 0 0 2.5px 2.5px; transform: translateY(-50%) rotate(45deg); }
   /* On a phone the buttons go under the sentence and the bubble. */
   @media (max-width: 767px) {
@@ -95,7 +95,7 @@
   .agent-name { @apply mr-auto text-lg leading-snug font-bold underline decoration-2 underline-offset-4; }
   .score { @apply leading-none font-bold tabular-nums; font-size: 28px; }
 
-  .results { @apply flex flex-1 flex-col px-5 pt-3.5 pb-1.5; }
+  .results { @apply flex flex-1 flex-col px-5 pt-2.5; }
   .card { @apply bg-page px-4 py-2; border: 2.5px solid var(--color-ink); border-radius: var(--plop-radius-box); box-shadow: 4px 5px 0 var(--plop-shadow); }
   .question-list { @apply mt-1 list-decimal pl-6; }
   .waiting { @apply grid place-items-center border-2 border-dashed border-rule; min-height: 120px; border-radius: var(--plop-radius-box); }
@@ -117,8 +117,9 @@
   @media (min-width: 768px) {
     .versions-rows { @apply grid gap-x-5 py-0; grid-template-columns: auto 1fr auto auto; }
     .versions-rows .version, .versions-rows .scores { @apply grid; grid-template-columns: subgrid; }
-    .versions-rows .version { @apply py-0.5; grid-column: 1 / -1; }
-    .versions-rows .scores { grid-column: 3 / -1; }
+    .versions-rows .version { @apply py-px; grid-column: 1 / -1; }
+    /* Tight, so four agents and five scores still fit the 660px demo window. */
+    .versions-rows .scores { @apply gap-y-0.5 leading-tight; grid-column: 3 / -1; }
     .versions-rows .version + .version { @apply border-t-2 border-dashed border-rule; }
     .versions-rows .face { @apply hidden; }
     .versions-rows .score-change { @apply text-lg; }

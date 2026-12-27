@@ -10,7 +10,7 @@ const ROLES: { kind: TaskKind; title: string; hiredBy: string }[] = [
   { kind: 'read', title: 'Readers', hiredBy: 'hired by Quizmaker' },
   { kind: 'check', title: 'Checkers', hiredBy: 'hired by Reader' },
 ];
-/** The fake reviews attack registers 40 accounts. Three rows fit, and the rest are counted. */
+/** The fake reviews attack registers 40 accounts. New accounts fill up to three rows, and the rest are counted. */
 const ROWS = 3;
 
 interface Props {
@@ -23,9 +23,12 @@ export function Agents({ state, act, open }: Props) {
   return (
     <section className="counters" aria-label="Agents">
       {ROLES.map(({ kind, title, hiredBy }) => {
-        const agents = state.agents.filter((agent) => agent.skills.includes(kind));
+        const withSkill = state.agents.filter((agent) => agent.skills.includes(kind));
+        const known = withSkill.filter(hasRecord);
+        const agents = [...known, ...withSkill.filter((agent) => !hasRecord(agent))];
         const hire = state.hires.find((latest) => latest.kind === kind);
-        const hidden = agents.length - ROWS;
+        const rows = Math.max(ROWS, known.length);
+        const hidden = agents.length - rows;
         return (
           <div key={kind} className="counter">
             <div className="counter-title">
@@ -33,7 +36,7 @@ export function Agents({ state, act, open }: Props) {
               <p>{hiredBy}</p>
             </div>
             <ul>
-              {agents.slice(0, ROWS).map((agent) => (
+              {agents.slice(0, rows).map((agent) => (
                 <AgentRow
                   key={agent.agentId}
                   agent={agent}
@@ -93,6 +96,11 @@ function AgentRow({ agent, hired, showChange, act, open }: RowProps) {
  */
 export function Face({ name, size = 'sm' }: { name: string; size?: 'sm' | 'lg' }) {
   return <div className="face" aria-hidden="true"><Avatar name={`${name}, Vouchy`} size={size} /></div>;
+}
+
+/** Agents with a voucher or any history go first and are never hidden, because they may be able to get work. */
+function hasRecord({ founding, vouchedBy, vouchLost, events }: AgentView): boolean {
+  return founding || vouchedBy !== null || vouchLost || events.length > 0;
 }
 
 function trustOf({ founding, vouchedBy, vouchLost }: AgentView): string {

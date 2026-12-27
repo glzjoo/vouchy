@@ -1,0 +1,12 @@
+<!-- The mascot from Vouchy.tsx, redrawn on a 32-unit grid with a bigger head so it reads at 16 pixels. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect x="2" y="22" width="28" height="8" rx="3" fill="#2848D8" />
+  <rect x="2" y="28" width="28" height="4" rx="1" fill="#D2381E" />
+  <rect x="4" y="0" width="24" height="24" rx="11" fill="#2848D8" />
+  <rect x="6" y="2" width="20" height="20" rx="9" fill="#F6C445" />
+  <g fill="#2848D8">
+    <rect x="10" y="8" width="4" height="4" rx="1" />
+    <rect x="18" y="8" width="4" height="4" rx="1" />
+    <path d="M10 14 H22 Q21 20 16 20 Q11 20 10 14 Z" />
+  </g>
+</svg>

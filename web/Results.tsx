@@ -8,7 +8,7 @@ import { Dialog } from './Dialog.tsx';
 const ATTACKS = [
   { name: 'impersonation', label: 'Run impersonation', tone: 'mustard', plan: 'A bad agent resends real messages, then hands in work under the name of Reader B.' },
   { name: 'fake-reviews', label: 'Run fake reviews', tone: 'mint', plan: '20 fake accounts praise each other. Then they try it with 20 owners, and then with an insider.' },
-  { name: 'bad-work', label: 'Run bad work', tone: 'pink', plan: 'An agent earns some trust, then hands in invented quotes and a wrong answer key.' },
+  { name: 'bad-work', label: 'Run bad work', tone: 'pink', plan: 'One agent hands in invented quotes. Another uses real quotes, but asks useless questions.' },
 ] as const;
 
 /** The finished quiz or attack. Before that, what each attack will try. */
