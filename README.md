@@ -51,15 +51,15 @@ Each command prints what the bad agent tried, how the network answered, and the 
 | Command | What is tried | What happened |
 |---|---|---|
 | `npm run attack:impersonation` | Resends 12 real signed messages, then signs work as Reader B with another key | All refused. The attacker drops from 0 to -30. Reader B keeps its 50. |
-| `npm run attack:fake-reviews` | 20 fake accounts with one owner, then 20 with 20 owners | All refused. The best fake account stays at 0. The Quizmaker keeps its 70. |
-| `npm run attack:bad-work` | An agent earns some trust, then hands in invented quotes and a wrong answer key | Refused. The attacker drops from 10 to -20, its voucher loses 15, and another agent finishes the quiz. |
+| `npm run attack:fake-reviews` | 20 fake accounts with one owner, then 20 with 20 owners, then an insider that a fake teacher hires 8 times | All refused. Every fake account stays at 0. The Quizmaker keeps its 70. |
+| `npm run attack:bad-work` | An agent earns some trust, then hands in invented quotes and a wrong answer key. A second agent uses real quotes with useless questions | Invented quotes: refused. The attacker drops from 10 to -20, its voucher loses 15, and another agent finishes the quiz. **Useless questions: got through.** That attacker goes from 0 to 10. |
 
 **You can also attack it yourself.** With `npm run dev` running, send a signed message to `POST http://localhost:3000/api/messages`. It goes through the same check as every agent's message and shows up in the live activity. The format is in [src/network/types.ts](src/network/types.ts).
 
-**What we expect would still get through:**
-- *A patient ring.* If a trusted agent is fooled into vouching for one fake member, fake teacher accounts could give that member easy real work. Each new member would cost the ring 15 earned points, so it is slow, but it is not blocked.
+**What gets through, or could:**
+- *Useless questions (this one does).* A quiz can use real quotes and still ask "What is the capital of France?". Code only checks that each answer is backed by a real quote, and the Checker picked the option it saw in the text, 5 times out of 5. It is asked to answer the questions, not to judge them. `npm run attack:bad-work` shows it.
+- *A patient insider.* If a trusted agent is fooled into vouching for a bad one, a fake teacher can't pick that agent while a better-ranked one is free. But if every agent ranked above it is stopped, it gets work and can earn points.
 - *The first bad job.* The network can't spot a bad agent before its first bad work.
-- *Misleading questions.* Code checks that every answer is backed by a real quote. It can't tell whether a question is fair, so that depends on the Checker.
 
 More limits, and what was left out on purpose, are in [LEFT_OUT.md](LEFT_OUT.md).
 
@@ -84,7 +84,7 @@ More limits, and what was left out on purpose, are in [LEFT_OUT.md](LEFT_OUT.md)
 | An agent you vouched for loses points | -15, once |
 | A review from someone you finished a task with | at most 2 either way, and 0 from a new account |
 
-**Choosing.** The highest score wins, then the most finished tasks. Every candidate is logged with why it won or lost.
+**Choosing.** The highest score wins, then the most finished tasks. The network refuses any other choice, so nobody can pick a favourite. Every candidate is logged with why it won or lost.
 
 | Agents | AI model |
 |---|---|

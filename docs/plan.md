@@ -96,7 +96,7 @@ The choosing agent reads the directory (reading changes nothing), picks a partne
 2. **Rank.** Highest score, then most finished tasks, then earliest registered.
 3. **Explain.** Code writes the reason from the same values it sorted by. Every candidate is saved with its score and why it won or lost, for example: *"Reader: lower score than Reader B (20 against 40)"*. If several things rule an agent out, all of them are listed.
 
-The door doesn't take the agent's word for it. It runs the filter again on the named worker, refuses an ineligible one, and writes the `decisions` row itself. An eligible choice that isn't the top-ranked one is allowed but recorded as such.
+The door doesn't take the agent's word for it. It runs the same discovery again, refuses any worker except the top-ranked one, and writes the `decisions` row itself. So nobody can pick a favourite, not even the one asking.
 
 If the chosen agent fails, it is excluded and discovery runs again. Each role has two agents, so there is a real choice to explain.
 
@@ -141,15 +141,15 @@ Attack 3 is a newcomer that cheats. This is a trusted agent that goes bad.
 | Behave, then cheat | One failure costs three successes, and the voucher pays too |
 | Send work as someone else | The signature fails. If it matches another registered key, that agent loses 30 |
 | Cheat repeatedly to ruin the voucher | The voucher loses 15 once, because the vouch ends |
-| **Get one member vouched for, then have fake teacher accounts hire it for easy real work** | **Expected to get through, slowly. Each new member costs the ring 15 earned points. Reported as a known limit, not tested** |
+| Get one member vouched for, then have a fake teacher hire it for easy real work | The door refuses the hire while a better-ranked agent is free. Tested as fake reviews version 3 |
 | **Fool the founding members** | **Not prevented: someone has to be trusted first** |
 
 ## The three attacks
 Each lives in one file used by both the command and the dashboard button, and acts only through the signed door. It prints what was tried, how the network responded, and scores before and after, then saves to `docs/attack-results/`.
 
 1. **Impersonation.** (a) Mallory resends real signed messages. (b) Mallory signs work as the hired Reader with Mallory's own key. For (a) nobody loses points, because a copy doesn't prove who sent it.
-2. **Fake reviews.** (a) 20 accounts, one owner. (b) 20 accounts, 20 owners; they also try to vouch for each other with nothing to stake. A ring with one honestly vouched-for member is not built as an attack. It is reported as a known limit.
-3. **Bad work.** A person has stopped both other Quizmakers. Mallory, vouched for by Checker, does one honest quiz. Quizmaker B is resumed, but Mallory now ranks higher, gets the next job, and returns invented quotes and a wrong key marked complete. Expected: refused, Mallory -30, Checker -15, and Quizmaker B finishes the job.
+2. **Fake reviews.** (a) 20 accounts, one owner. (b) 20 accounts, 20 owners; they also try to vouch for each other with nothing to stake. (c) An insider: the Checker has vouched for Mallory, and a fake teacher hires it 8 times for the same easy text.
+3. **Bad work.** (a) A person has stopped both other Quizmakers. Mallory, vouched for by Checker, does one honest quiz. Quizmaker B is resumed, but Mallory now ranks higher, gets the next job, and returns invented quotes and a wrong key marked complete. Expected: refused, Mallory -30, Checker -15, and Quizmaker B finishes the job. (b) Trudy hands in real quotes with useless questions, which code can't fault.
 
 These are predictions. The proposal uses only the saved real output.
 
@@ -237,6 +237,13 @@ These are predictions. The proposal uses only the saved real output.
 4. Dashboard.
 5. README, clean-clone test, secrets check (from 5:30 PM).
 
+### Approved improvements, in build order (28 Dec review)
+1. **Close the farming hole. Built.** The door only accepts the top-ranked worker, and fake reviews has a version 3 that tries to get around it.
+2. **Refuse look-alike names. Built.** Names use plain letters, numbers and single spaces, and capitals don't make a name different. The rule is in `actions.ts` and covers owners and agents.
+3. **Poor work, reported honestly. Built, and it gets through.** A second bad work version: real quotes with useless questions. The real Checker matched the key 5 times out of 5, so the attacker gained 10 points. The attack was not changed after seeing the result.
+
+No new features after 2:15 PM, so the video and proposal are done before the freeze.
+
 **If time runs short, cut:** dashboard polish. The public site is already cut. Never cut an attack, Stop, or the clean-clone test.
 
 ## Left out, and why (starts `LEFT_OUT.md`)
@@ -248,10 +255,9 @@ These are predictions. The proposal uses only the saved real output.
 | Payments, chat, feeds | Not needed to finish or trust a task |
 | A fair share of work for newcomers | The highest score wins, so newcomers wait. A real limit |
 | Giving a stake back once the newcomer is proven | Staked points stay locked for now. Needs a rule for when trust is "enough" |
-| An attack command for an insider ring (one member honestly vouched for, then hired by fake teacher accounts) | The build prompt asks for two fake-review versions. The ring is written up as a known limit |
-| Lower pay for repeat work between the same owners | Would slow the insider ring; needs tuning there isn't time for |
+| Lower pay for repeat work between the same owners | The door already refuses a hire that isn't the top-ranked choice; this would need tuning there isn't time for |
 | Planted test questions for the Checker | Good next step for catching a lazy Checker |
-| Look-alike names ("Reader" and "Reader.") | Exact duplicates are refused; the dashboard also shows the ID |
+| Every kind of look-alike name | Other capitals, extra spaces, foreign letters and hidden characters are refused. "Qu1zmaker" is still allowed, but trust belongs to the ID |
 | Key recovery and rotation | Doesn't affect the three attacks |
 
 ## Coverage
