@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+
+/* A bank passbook: scores are balances, stakes are deposits, and every line has a reason. */
+@theme {
+  --color-ink: #16244f;
+  --color-cover: #cfe0de;
+  --color-page: #fafdfc;
+  --color-rule: #8fb0ae;
+  --color-marigold: #ffcf3f;
+  --color-signed: #0a6248;
+  --color-refused: #a81c2d;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-slab: 'Zilla Slab', Georgia, serif;
+}
+
+@layer base {
+  html { font-size: 16px; }
+  body { @apply bg-cover font-sans text-ink; line-height: 1.35; }
+  button { @apply cursor-pointer; }
+  button[aria-disabled='true'] { @apply cursor-not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-page); }
+}
+
+@layer components {
+  /* Page frame. On a wide screen it fills the window, and only the activity list scrolls. */
+  .dashboard { @apply grid; }
+  .workspace { @apply flex min-w-0 flex-col; }
+  @media (min-width: 1100px) {
+    .dashboard { height: 100dvh; min-height: 640px; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 420px; }
+    .masthead { grid-column: 1 / -1; }
+  }
+
+  .masthead { @apply flex flex-wrap items-center gap-3 bg-ink px-5 py-2 text-page; }
+  .masthead :focus-visible { outline-color: var(--color-marigold); }
+  .wordmark { @apply font-slab text-3xl font-bold; }
+  .mode { @apply mr-auto rounded-sm border-2 border-marigold px-3 py-0.5; }
+
+  .button { @apply rounded-sm border-2 border-ink bg-page px-4 py-1.5 font-semibold whitespace-nowrap; }
+  .button:hover:not([aria-disabled='true']) { @apply bg-marigold; }
+  .button[aria-disabled='true'] { @apply border-dashed opacity-60; }
+  .button-main { @apply bg-ink px-6 text-page; }
+  .button-main:hover:not([aria-disabled='true']) { @apply text-ink; }
+  .button-main[aria-disabled='true'] { @apply bg-page text-ink; }
+  .button-stop { @apply border-page bg-refused text-page; }
+  .button-stop:hover:not([aria-disabled='true']) { @apply bg-page text-refused; }
+  .button-on-ink { @apply border-page bg-ink text-page; }
+  .button-on-ink:hover:not([aria-disabled='true']) { @apply bg-page text-ink; }
+  .button-small { @apply rounded-sm border border-ink bg-page px-2 whitespace-nowrap; }
+  .button-small:hover { @apply bg-ink text-page; }
+
+  .taskbar { @apply flex items-center gap-4 px-5 py-3; min-height: 68px; }
+
+  /* Three service windows, in the order the job passes them. */
+  .counters { @apply grid flex-1 gap-3 px-5 md:grid-cols-3; }
+  .counter { @apply bg-page; border-top: 6px solid var(--color-ink); }
+  .counter-title { @apply flex items-baseline justify-between border-b border-rule px-3 py-1 font-slab text-xl font-semibold; }
+  .counter-note { @apply font-sans text-base font-normal; }
+  .counter-more, .counter-reason { @apply px-3 py-1.5; }
+  .agent { @apply grid border-b border-rule px-3 py-1.5; grid-template-columns: 58px 1fr; }
+  .agent-working { @apply bg-marigold; }
+  .agent-stopped { background: repeating-linear-gradient(135deg, var(--color-page) 0 10px, #e4eceb 10px 20px); }
+  .agent-score { @apply flex flex-col font-semibold; }
+  .score { @apply font-slab text-3xl font-bold lining-nums tabular-nums; }
+  .agent-name { @apply font-slab text-xl font-semibold underline decoration-1 underline-offset-4; }
+
+  .results { @apply px-5 py-3; min-height: 196px; }
+  .results-title { @apply mr-auto font-slab text-xl font-semibold; }
+  .attack-buttons { @apply mb-2 flex flex-wrap items-center gap-3; }
+  .versions { @apply mb-1 flex flex-wrap gap-x-8 gap-y-2; }
+  .versions > * { @apply max-w-md min-w-72 flex-1; }
+  .scores { @apply w-full; }
+  .scores th { @apply text-left font-normal; }
+  .scores td { @apply w-24 text-right whitespace-nowrap; }
+  .scores strong { @apply font-slab text-lg font-bold lining-nums tabular-nums; }
+  .version-title { @apply font-semibold; }
+  .question-list { @apply list-decimal pl-6; }
+  .stamp { @apply inline-block rounded-sm border-2 border-current bg-page px-2 font-slab font-bold whitespace-nowrap; }
+
+  .activity { @apply flex min-h-0 flex-col bg-page; border-left: 1px solid var(--color-rule); }
+  .activity-title { @apply flex items-baseline justify-between border-b border-rule px-4 py-2 font-slab text-xl font-semibold; }
+  .activity-list { @apply min-h-0 flex-1 overflow-y-auto; overflow-anchor: none; }
+  .entry { @apply border-b border-rule px-4 py-2 break-words; }
+  .entry-refused { @apply bg-[#fbe9e9]; }
+  .entry-control { @apply bg-ink text-page; }
+  .entry-title { @apply font-bold; }
+  .entry time { @apply float-right pl-3; }
+  .entry-marks { @apply flex flex-wrap gap-x-4 font-semibold; }
+
+  .dialog { @apply m-auto w-[min(860px,94vw)] border-2 border-ink bg-page p-0 text-ink; max-height: 88dvh; }
+  .dialog[open] { @apply flex flex-col; }
+  .dialog::backdrop { background: rgb(22 36 79 / 0.6); }
+  .dialog-top { @apply flex items-center justify-between border-b border-rule px-5 py-2; }
+  .dialog-title { @apply font-slab text-2xl font-bold; }
+  .dialog-heading { @apply mt-3 font-slab text-xl font-semibold; }
+  .dialog-body { @apply overflow-y-auto px-5 py-3; }
+  .facts { @apply mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2; }
+  .facts dt { @apply inline font-semibold; }
+  .facts dt::after { content: ': '; }
+  .facts dd { @apply inline; }
+  .ledger li { @apply grid border-b border-rule py-1; grid-template-columns: 56px 1fr; }
+  .report ul { @apply list-disc pl-6; }
+  .report h4 { @apply mt-2 font-semibold; }
+  .report + .report { @apply mt-5 border-t-2 border-ink; }
+  .quiz { @apply mt-2 list-decimal space-y-3 pl-6; }
+}

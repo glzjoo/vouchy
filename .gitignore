@@ -16,9 +16,11 @@ data/
 
 # Private working notes
 hackathon-prompts.md
+.claude/settings.local.json
 
 # Build output and dependencies
 node_modules/
 dist/
 coverage/
+.playwright-mcp/
 *.log

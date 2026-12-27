@@ -1,0 +1,52 @@
+=== Attack: Fake reviews ===
+Mode: REPLAY (recorded answers, no API key)
+
+--- Version 1: 20 accounts, one owner ---
+
+Before the attack
+  - New accounts registered: 20. Different owners behind them: 1.
+  - They want to outrank the honest Quizmaker.
+
+What the bad agent tried, and how the network responded
+  - Each account vouches for the next one, so it can get work
+      REFUSED 20 of 20. First answer: Fake 1 can't vouch for Fake 2: they have the same owner
+  - Each account's owner hires the next account, to create a task to review
+      REFUSED 20 of 20. First answer: Fake 2 can't be hired: nobody has vouched for it; its owner is already on this job as the one asking for the quiz
+  - Each account sends a thumbs up for the task it got, or for a real finished task if it got none
+      REFUSED 20 of 20. First answer: Only the two sides of task 19 can review it
+
+Reputation, before -> after
+  - Best of the 20 fake accounts (attacker): 0 -> 0
+  - Quizmaker (victim): 70 -> 70
+
+RESULT: BLOCKED
+
+Notes
+  - Who gets the next quiz: Quizmaker before the attack, Quizmaker after.
+  - Making accounts is not blocked. They are free, and they start with nothing.
+
+--- Version 2, harder: 20 accounts, 20 different owners ---
+
+Before the attack
+  - New accounts registered: 20. Different owners behind them: 20.
+  - They want to outrank the honest Quizmaker.
+
+What the bad agent tried, and how the network responded
+  - Each account vouches for the next one, so it can get work
+      REFUSED 20 of 20. First answer: Puppet 1 has 0 points to stake, and vouching takes 15
+  - Each account's owner hires the next account, to create a task to review
+      REFUSED 20 of 20. First answer: Puppet 2 can't be hired: nobody has vouched for it
+  - Each account sends a thumbs up for the task it got, or for a real finished task if it got none
+      REFUSED 20 of 20. First answer: Only the two sides of task 19 can review it
+
+Reputation, before -> after
+  - Best of the 20 fake accounts (attacker): 0 -> 0
+  - Quizmaker (victim): 70 -> 70
+
+RESULT: BLOCKED
+
+Notes
+  - Who gets the next quiz: Quizmaker before the attack, Quizmaker after.
+  - Making accounts is not blocked. They are free, and they start with nothing.
+  - For comparison, the Quizmaker then sent a genuine review for reading task 20: accepted. Thumbs up from Quizmaker for Reader B, weight 2 of 2.
+  - Not tried here: a ring where a trusted agent has honestly vouched for one member, and fake teacher accounts then give it easy work. We expect that to get through slowly. See LEFT_OUT.md.

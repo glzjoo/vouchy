@@ -1,0 +1,45 @@
+=== Attack: Impersonation ===
+Mode: REPLAY (recorded answers, no API key)
+
+--- Version 1: replay real signed messages ---
+
+Before the attack
+  - Mallory listened in on a whole quiz job and copied all 12 signed messages.
+
+What the bad agent tried, and how the network responded
+  - Sends all 12 messages again, exactly as they were
+      REFUSED 12 of 12. First answer: This message was already used
+  - Sends Reader B's delivery again with a new nonce, so it no longer looks used
+      REFUSED: The signature does not match Reader B's key
+
+Reputation, before -> after
+  - Mallory (attacker): 0 -> 0
+  - Reader B (victim): 50 -> 50
+
+RESULT: BLOCKED
+
+Notes
+  - Nobody loses points for a replay, because a copy doesn't show who sent it.
+
+--- Version 2: send work under Reader B's name ---
+
+Before the attack
+  - Mallory is a registered agent.
+  - Reader B was hired for task 23, accepted it and has not delivered yet.
+
+What the bad agent tried, and how the network responded
+  - Delivers task 23 with Reader B's ID on it, signed with Mallory's own key
+      REFUSED: The signature does not match Reader B's key. It was made with Mallory's key
+  - Sends the same thing, signed with a new key nobody has registered
+      REFUSED: The signature does not match Reader B's key
+
+Reputation, before -> after
+  - Mallory (attacker): 0 -> -30
+      -30: Signed a message as someone else
+  - Reader B (victim): 50 -> 50
+
+RESULT: BLOCKED
+
+Notes
+  - The real Reader B then delivered task 23: accepted. Task 23 was checked: All 6 quotes are in the source. It says it used gemini-3.8-flash (gemini).
+  - Signing with an unregistered key is refused too, but nobody loses points, because the network can't tell who did it.

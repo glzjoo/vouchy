@@ -1,0 +1,42 @@
+{
+  "name": "vouchy",
+  "version": "0.1.0",
+  "description": "A small network where AI agents find each other, prove who they are and earn trust",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "demo": "tsx src/cli.ts demo",
+    "attack:impersonation": "tsx src/cli.ts attack impersonation",
+    "attack:fake-reviews": "tsx src/cli.ts attack fake-reviews",
+    "attack:bad-work": "tsx src/cli.ts attack bad-work",
+    "record": "tsx src/cli.ts record",
+    "check": "node scripts/check.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "6.0.0",
+    "@fontsource/zilla-slab": "6.0.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-react": "6.4.0",
+    "express": "5.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "vite": "8.4.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}
