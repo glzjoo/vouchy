@@ -1,0 +1,24 @@
+# Personal files: brief, proposal, resume
+submission/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local database and generated agent keys
+data/
+*.db
+*.sqlite
+*.sqlite-*
+
+# Private working notes
+hackathon-prompts.md
+
+# Build output and dependencies
+node_modules/
+dist/
+coverage/
+*.log
