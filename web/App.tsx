@@ -6,7 +6,7 @@ import { getState, press } from './api.ts';
 import { Header, TaskBar } from './Controls.tsx';
 import { AttackBar, OpenReport, Results } from './Results.tsx';
 import { startTour } from './tour.ts';
-import { isFirstVisit, Welcome } from './Welcome.tsx';
+import { Welcome } from './Welcome.tsx';
 
 const POLL_MS = 500;
 
@@ -14,7 +14,7 @@ export function App() {
   const [state, setState] = useState<DashboardState | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [openAgentId, setOpenAgentId] = useState<string | null>(null);
-  const [welcomeOpen, setWelcomeOpen] = useState(isFirstVisit);
+  const [welcomeOpen, setWelcomeOpen] = useState(true);
 
   const refresh = useCallback(async () => {
     try {

@@ -24,7 +24,7 @@ It runs in **replay mode**: the AI answers are real ones, recorded earlier in `f
 npm run dev
 ```
 
-Open http://localhost:3000. If that port is taken, set `PORT` to another number first.
+Open http://localhost:3000. If that port is taken, set `PORT` to another number first. A short welcome opens first: press **Take the tour** or **Skip to the dashboard**.
 
 | Button | What you should see |
 |---|---|

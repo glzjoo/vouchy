@@ -3,17 +3,10 @@ import { Face } from './Agents.tsx';
 import { Dialog } from './Dialog.tsx';
 import { Vouchy } from './Vouchy.tsx';
 
-const SEEN = 'vouchy-welcome-seen';
-
-export const isFirstVisit = () => localStorage.getItem(SEEN) === null;
-
-/** Says what Vouchy is. Opens by itself on the first visit, and again from "Show me around". */
+/** Says what Vouchy is. Opens by itself on every visit, and again from "Show me around". */
 export function Welcome({ close, takeTour }: { close: () => void; takeTour: () => void }) {
   const tourButton = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => {
-    localStorage.setItem(SEEN, 'yes');
-    tourButton.current?.focus();
-  }, []);
+  useLayoutEffect(() => tourButton.current?.focus(), []);
   return (
     <Dialog title="Hi, I'm Vouchy" close={close}>
       <div className="welcome">
