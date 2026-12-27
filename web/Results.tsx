@@ -27,6 +27,11 @@ export function Results({ run }: { run: Run | null }) {
 export function AttackBar({ run, act }: { run: Run | null; act: Act }) {
   const running = run?.status === 'running';
   const showPlans = !running && !hasResult(run);
+  // On a phone these buttons are far below the result, so go back up to what Vouchy says about it.
+  const attack: Act = (path) => {
+    document.querySelector('.taskbar')?.scrollIntoView({ block: 'nearest' });
+    return act(path);
+  };
   return (
     <section className={`attacks ${showPlans ? '' : 'attacks-row'}`} aria-label="Attacks">
       <h2 className="lettering">Attack the network</h2>
@@ -34,7 +39,7 @@ export function AttackBar({ run, act }: { run: Run | null; act: Act }) {
         {ATTACKS.map(({ name, label, plan }) => (
           <li key={name}>
             {showPlans && <StickyNote role="note" tilt={0}>{plan}</StickyNote>}
-            <RunButton label={label} path={`attacks/${name}`} running={running} act={act} variant="plain" />
+            <RunButton label={label} path={`attacks/${name}`} running={running} act={attack} variant="plain" />
           </li>
         ))}
       </ul>

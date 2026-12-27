@@ -24,6 +24,7 @@
 
 @layer base {
   html { font-size: 16px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   button { @apply cursor-pointer; }
   :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
 }
@@ -45,13 +46,16 @@
   .Sticker_root[aria-disabled='true'] { @apply cursor-not-allowed; }
   .Sticker_root[aria-disabled='true'] .Sticker_paper { filter: saturate(0.2); opacity: 0.6; }
 
-  /* Page frame. On a wide screen it fills the window, and only the activity list scrolls.
+  /* Page frame. On a wide screen it fills the window. The work area and the activity each scroll
+     on their own if they have to.
      The work area stops growing at 1240px, and the activity gets the rest. */
   .dashboard { @apply grid; }
   .workspace { @apply flex min-w-0 flex-col; }
-  @media (min-width: 1100px) {
-    .dashboard { height: 100dvh; min-height: 640px; grid-template: auto minmax(0, 1fr) / minmax(0, 1240px) minmax(384px, 1fr); }
+  .workspace > * { @apply shrink-0; }
+  @media (min-width: 1240px) {
+    .dashboard { height: 100dvh; min-height: 480px; grid-template: auto minmax(0, 1fr) / minmax(0, 1240px) minmax(384px, 1fr); }
     .masthead { grid-column: 1 / -1; }
+    .workspace { @apply overflow-y-auto; }
   }
 
   .masthead { @apply flex flex-wrap items-center gap-3 bg-page px-5 pt-1.5 pb-2.5; border-bottom: 3px solid var(--color-ink); }
@@ -130,7 +134,7 @@
   .attack-columns { @apply mt-1 grid gap-x-6 gap-y-4 md:grid-cols-3; }
   .attack-columns li { @apply flex flex-col items-start gap-2; }
   /* With a result above it, the heading moves beside the buttons to save a line. */
-  @media (min-width: 768px) {
+  @media (min-width: 900px) {
     .attacks-row { @apply flex items-center justify-between pt-2; }
     .attacks-row .attack-columns { @apply mt-0 flex; }
   }
@@ -139,14 +143,15 @@
   .stamp { @apply inline-block justify-self-start border-current bg-page px-2 whitespace-nowrap; font: italic 900 24px/1.25 var(--plop-font-letter); border-width: 3px; border-radius: var(--plop-radius-box); transform: rotate(-2deg); }
 
   .activity { @apply flex min-h-0 flex-col bg-page; border-top: 3px solid var(--color-ink); }
-  @media (min-width: 1100px) { .activity { border-top: 0; border-left: 3px solid var(--color-ink); } }
+  @media (min-width: 1240px) { .activity { border-top: 0; border-left: 3px solid var(--color-ink); } }
   .activity-title { @apply flex items-baseline justify-between border-b-2 border-rule px-4 py-2; }
   .activity-list { @apply min-h-0 flex-1 overflow-y-auto; overflow-anchor: none; }
-  @media (max-width: 1099px) { .activity-list { max-height: 60dvh; } }
+  @media (max-width: 1239px) { .activity-list { max-height: 60dvh; } }
   .entry { @apply border-b-2 border-dashed border-rule px-4 py-2 break-words; }
   .entry-refused { background: color-mix(in srgb, var(--plop-bubblegum) 32%, var(--plop-paper)); box-shadow: inset 6px 0 var(--plop-tomato); }
   .entry-refused .entry-marks { @apply font-bold; }
   .entry-control { @apply bg-ink text-page; }
+  .entry p { max-width: 75ch; }
   .entry-title { @apply font-bold; }
   .entry-marks { @apply flex flex-wrap gap-x-3; font-size: 14px; }
   .entry time { @apply font-normal tabular-nums; }
@@ -188,7 +193,7 @@
 
 /* A short window, such as the 1280x660 demo video: the longest result still fits without scrolling. */
 @layer components {
-  @media (max-height: 799px) and (min-width: 1100px) {
+  @media (max-height: 799px) and (min-width: 1240px) {
     .masthead { @apply pb-1.5; }
     .counter-reason { @apply py-0.5; }
     .counter-reason p { @apply line-clamp-3; } /* The live activity always has the whole reason. */
@@ -200,6 +205,37 @@
     .scores { @apply leading-tight; }
     /* Four agents and three versions leave less room, so that reason gets two lines. */
     .workspace:has(.version:nth-child(3)) .counter:has(.agent:nth-child(4)) .counter-reason p { @apply line-clamp-2; }
+  }
+}
+
+/* Phones, tablets and touch. */
+@layer components {
+  @media (max-width: 767px) {
+    .mode { font-size: 14px; }
+    .speech > p { text-wrap: wrap; }
+  }
+  /* Three narrow columns: "hired by" goes under the team's name. */
+  @media (min-width: 768px) and (max-width: 899px) {
+    .counter-title { @apply flex-col; }
+  }
+  /* The welcome fits a small screen, and its words come before the drawing. */
+  @media (max-width: 639px), (max-height: 499px) {
+    .dialog { max-height: 96dvh; }
+    .welcome { @apply gap-3 px-0 py-0 text-base; }
+    .welcome .vouchy { width: 110px; }
+    .welcome p { @apply mb-2; }
+    .welcome-example { @apply mb-3 gap-y-1; }
+    .dialog:has(.welcome) .lettering { font-size: 28px; }
+  }
+  @media (max-width: 639px) and (max-height: 599px) {
+    .welcome .vouchy { @apply hidden; }
+  }
+  /* A finger needs more room than a mouse. */
+  @media (pointer: coarse) {
+    .button-quiet, .button-small, .driver-popover-footer-btn { min-height: 44px; }
+    .button-small { min-width: 56px; }
+    .agent-name { min-height: 40px; }
+    .driver-popover-close-btn { width: 44px; height: 44px; }
   }
 }
 
