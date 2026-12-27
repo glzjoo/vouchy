@@ -40,5 +40,11 @@ Glaiza approved the first plan on condition that Claude checked two claims.
 - Glaiza had cut it to make room for the spare agents, and asked for it again once those were done. Claude built an online copy where every open page has its own network. Glaiza deployed it.
 - *What was wrong:* while the online copy loaded, it only showed a line of small text in the corner. Claude had not improved that. Glaiza saw it on the first deploy and asked for a loading screen, which was added.
 
+## 2026-12-28: The demo video
+- **Used AI for:** the script, screen recording, voice, subtitles, editing and animations. All of it was made with Claude Code. The voice is computer-made (Kokoro). The music and sound effects come from free libraries.
+- **What is real:** the recording is the real dashboard in replay mode. A program presses the buttons, and stops if a score or message differs from the script.
+- **What Glaiza decided:** the rules for the video (real results only, and no claim that Vouchy can't be beaten), and which weakness it names at the end. Glaiza approved the script before each version.
+- *What changed:* after version 1, Glaiza asked for a more engaging video, and chose a "Catch the impostor" opening for version 2.
+
 ## 2026-12-28: What Glaiza checked personally
 - Used the dashboard, ran the three attacks, read the main code, and compared quiz questions with their source texts.
