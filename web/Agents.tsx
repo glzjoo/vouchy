@@ -1,4 +1,4 @@
-import { Avatar, AvatarStack } from '@plop-ui/react';
+import { Avatar } from '@plop-ui/react';
 import type { AgentView, DashboardState } from '../src/stage.ts';
 import type { TaskKind } from '../src/network/types.ts';
 import type { Act } from './Controls.tsx';
@@ -7,8 +7,8 @@ import { Dialog } from './Dialog.tsx';
 // In the order the work moves: the Quizmaker hires a Reader, and the Reader hires a Checker.
 const ROLES: { kind: TaskKind; title: string; hiredBy: string }[] = [
   { kind: 'quiz', title: 'Quizmakers', hiredBy: 'hired by Ana' },
-  { kind: 'read', title: 'Readers', hiredBy: 'hired by the Quizmaker' },
-  { kind: 'check', title: 'Checkers', hiredBy: 'hired by the Reader' },
+  { kind: 'read', title: 'Readers', hiredBy: 'hired by Quizmaker' },
+  { kind: 'check', title: 'Checkers', hiredBy: 'hired by Reader' },
 ];
 /** The fake reviews attack registers 40 accounts. Three rows fit, and the rest are counted. */
 const ROWS = 3;
@@ -28,8 +28,10 @@ export function Agents({ state, act, open }: Props) {
         const hidden = agents.length - ROWS;
         return (
           <div key={kind} className="counter">
-            <h2 className="lettering">{title}</h2>
-            <p className="counter-note">{hiredBy}</p>
+            <div className="counter-title">
+              <h2 className="lettering">{title}</h2>
+              <p>{hiredBy}</p>
+            </div>
             <ul>
               {agents.slice(0, ROWS).map((agent) => (
                 <AgentRow
@@ -43,12 +45,7 @@ export function Agents({ state, act, open }: Props) {
               ))}
             </ul>
             {hire && agents.length < ROWS && <p className="counter-reason"><strong>Why:</strong> {hire.reason}</p>}
-            {hidden > 0 && (
-              <div className="counter-more">
-                <div aria-hidden="true"><AvatarStack names={agents.slice(ROWS, ROWS + 3).map((agent) => agent.name)} /></div>
-                <p>{hidden} more accounts</p>
-              </div>
-            )}
+            {hidden > 0 && <p className="counter-reason">and {hidden} more new accounts</p>}
           </div>
         );
       })}

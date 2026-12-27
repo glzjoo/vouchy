@@ -5,7 +5,8 @@
 @import 'driver.js/dist/driver.css' layer(libraries);
 
 /* A classroom noticeboard: cream paper, blue ink, and a face for every agent.
-   PlopUI letters the headings and buttons. Reasons and scores stay in a font made for easy reading. */
+   PlopUI letters the headings and sticker buttons. Everything else is in a font made for easy reading.
+   Sizes: 34px welcome, 28px scores, 22px headings, 18px what Vouchy says and names, 16px the rest. */
 @theme {
   --color-ink: var(--plop-ink);
   --color-text: var(--plop-ink-text);
@@ -25,12 +26,14 @@
 }
 
 @layer components {
-  .plop-surface { @apply font-sans text-base text-text; line-height: 1.35; min-height: 100dvh; }
-  .lettering { font: italic 900 22px/1.15 var(--plop-font-letter); @apply text-ink uppercase; }
+  .plop-surface { @apply font-sans text-base text-text; line-height: 1.35; min-height: 100dvh; background: #f8f3e7; }
+  .lettering { font: italic 900 22px/1.15 var(--plop-font-letter); @apply text-ink; }
 
   /* PlopUI's small button has 13px text. Ours is 16px, with less padding so it still fits the header. */
-  .Sticker_sm .Sticker_label { font-size: 16px; }
+  .Sticker_sm .Sticker_label { font-size: 16px; text-transform: none; }
   .Sticker_sm .Sticker_face { padding: 8px 14px; }
+  .taskbar .Sticker_label { font-size: 20px; }
+  .taskbar .Sticker_face { padding: 13px 22px; }
   .Sticker_root[aria-disabled='true'] { @apply cursor-not-allowed; }
   .Sticker_root[aria-disabled='true'] .Sticker_paper { filter: saturate(0.2); opacity: 0.6; }
 
@@ -45,57 +48,88 @@
   .masthead { @apply flex flex-wrap items-center gap-3 bg-page px-5 pt-1.5 pb-2.5; border-bottom: 3px solid var(--color-ink); }
   .mode { @apply mr-auto bg-marigold px-3 py-0.5; transform: rotate(-0.6deg); }
   .stop-controls { @apply flex gap-3; }
-  .taskbar { @apply flex items-center gap-4 px-5 pt-2.5 pb-3; min-height: 64px; }
 
-  .button-small { @apply border-2 border-ink bg-page px-1.5 leading-snug font-semibold whitespace-nowrap text-ink; border-radius: var(--plop-radius-box); }
+  /* Vouchy, what it says, and the main button. */
+  .taskbar { @apply flex items-center gap-3 px-5 py-2; min-height: 84px; }
+  .speech { @apply relative flex flex-1 items-center justify-between gap-4 bg-page px-4 py-1.5; min-height: 62px; border: 2.5px solid var(--color-ink); border-radius: var(--plop-radius-box); }
+  /* Only the sentence: the report opens from in here too, and must not turn bold. */
+  .speech > p { @apply text-lg leading-snug font-bold text-balance whitespace-pre-line; }
+  .speech::before { content: ''; @apply absolute bg-page; left: -9px; top: 50%; width: 14px; height: 14px; border: solid var(--color-ink); border-width: 0 0 2.5px 2.5px; transform: translateY(-50%) rotate(45deg); }
+  /* On a phone the buttons go under the sentence and the bubble. */
+  @media (max-width: 767px) {
+    .taskbar, .speech { @apply flex-wrap; }
+    .speech { flex-basis: calc(100% - 80px); }
+  }
+  .vouchy { @apply shrink-0; stroke: var(--color-ink); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; fill: none; animation: land 0.35s ease-out; }
+  .vouchy .handle { fill: var(--plop-mustard); }
+  .vouchy .base { fill: var(--plop-periwinkle); }
+  .vouchy .rubber, .vouchy .tongue { fill: var(--plop-tomato); }
+  .vouchy .cheek { fill: var(--plop-bubblegum); stroke: none; }
+  .vouchy .dot { fill: var(--color-ink); stroke: none; }
+  @media (prefers-reduced-motion: reduce) { .vouchy { animation: none; } }
+
+  .button-quiet { @apply border-2 border-ink bg-page px-3 py-1 text-base font-bold whitespace-nowrap text-ink; border-radius: var(--plop-radius-box); }
+  .button-quiet:hover, .button-solid { @apply bg-ink text-page; }
+  .button-solid:hover { @apply bg-text; }
+  .button-stop { @apply border-refused text-refused; }
+  .button-stop:hover, .button-stop-loud { @apply bg-refused text-page; }
+  .button-stop-loud:hover { @apply bg-page text-refused; }
+  .button-small { @apply border-2 border-ink bg-page px-1.5 leading-snug font-bold whitespace-nowrap text-ink; border-radius: var(--plop-radius-box); }
   .button-small:hover { @apply bg-ink text-page; }
 
   /* Three teams, in the order the job passes them. */
   .counters { @apply grid gap-6 px-5 md:grid-cols-3; }
-  .counter { @apply relative bg-page pt-1.5; border: 2.5px solid var(--color-ink); border-radius: var(--plop-radius-box); box-shadow: 4px 5px 0 var(--plop-shadow); }
-  .counter > .lettering, .counter-note, .counter-reason { @apply px-3; }
-  .counter-note { @apply pb-1; }
-  .counter-reason, .counter-more { @apply border-t-2 border-dashed border-rule py-1; }
-  .counter-more { @apply flex items-center gap-3 px-3; }
+  .counter { @apply relative bg-page; border: 2.5px solid var(--color-ink); border-radius: var(--plop-radius-box); box-shadow: 4px 5px 0 var(--plop-shadow); }
+  .counter-title { @apply flex items-baseline justify-between px-3 pt-1.5 pb-1; }
+  .counter-reason { @apply border-t-2 border-dashed border-rule px-3 py-1; }
   /* The arrow in the gap: work moves to the next team. */
   @media (min-width: 768px) {
     .counter + .counter::before { content: '\2192' / ''; @apply absolute text-2xl font-bold text-ink; left: -26px; top: 6px; width: 24px; text-align: center; }
   }
-  .agent { @apply grid items-center gap-x-2 border-t-2 border-dashed border-rule py-1 pr-2 pl-2.5; grid-template-columns: 38px 1fr; }
+  .agent { @apply grid items-center gap-x-2 border-t-2 border-dashed border-rule py-0.5 pr-2 pl-2.5; grid-template-columns: 38px 1fr; }
   .agent .face { grid-row: span 2; }
   .agent-working { @apply bg-marigold; }
   .agent-stopped { background: repeating-linear-gradient(135deg, var(--color-page) 0 10px, var(--plop-track) 10px 20px); }
   .agent-stopped .face { filter: grayscale(1); opacity: 0.6; }
   .agent-line { @apply flex items-center gap-1.5; }
   .agent-name { @apply mr-auto text-lg leading-snug font-bold underline decoration-2 underline-offset-4; }
-  .score { @apply text-2xl leading-none font-extrabold tabular-nums; }
+  .score { @apply leading-none font-bold tabular-nums; font-size: 28px; }
 
-  .results { @apply px-5 pt-4 pb-2; }
-  .attack-buttons { @apply mb-1 flex flex-wrap items-center gap-3; }
-  .plans { @apply mt-6 grid gap-6 md:grid-cols-3; }
-  .Cards_sticky { @apply px-4 pt-5 pb-4; min-height: 116px; }
-  .Cards_stickyBody { font: 500 17px/1.4 var(--font-sans); letter-spacing: 0; }
-  .waiting { @apply mt-4 flex items-center justify-center gap-4; }
-  .versions { @apply mb-2 flex flex-wrap gap-x-8 gap-y-2; }
-  .versions > * { @apply min-w-72 flex-1; }
-  .version-title { @apply flex items-center gap-2 leading-tight font-semibold; }
-  .scores { @apply mt-2 flex flex-wrap gap-x-8 gap-y-1; }
+  .results { @apply flex flex-1 flex-col px-5 pt-3.5 pb-1.5; }
+  .card { @apply bg-page px-4 py-2; border: 2.5px solid var(--color-ink); border-radius: var(--plop-radius-box); box-shadow: 4px 5px 0 var(--plop-shadow); }
+  .question-list { @apply mt-1 list-decimal pl-6; }
+  .waiting { @apply grid place-items-center border-2 border-dashed border-rule; min-height: 120px; border-radius: var(--plop-radius-box); }
+  /* At the bottom, close to the buttons they explain. */
+  .plans { @apply mt-auto mb-2 grid gap-6 pt-3 md:grid-cols-3; }
+  .Cards_sticky { @apply px-4 pt-5 pb-3; min-height: 124px; }
+  .Cards_stickyBody { font: 400 18px/1.35 var(--font-sans); letter-spacing: 0; }
+
+  .version { @apply grid items-center gap-x-3 gap-y-2 py-1; grid-template-columns: auto 1fr; }
+  .version h3 { @apply leading-tight font-bold; }
+  .version .scores { grid-column: 1 / -1; }
+  .scores { @apply flex flex-wrap gap-x-10 gap-y-2; }
   .scores li { @apply flex items-center gap-3; }
-  .score-change { @apply flex items-baseline gap-2 text-3xl leading-none font-extrabold tabular-nums; }
+  .score-change { @apply flex items-baseline gap-2 leading-none font-bold whitespace-nowrap tabular-nums; font-size: 28px; }
   .score-change strong { @apply text-lg; }
   .score-change small { @apply text-base font-normal; }
   .score-arrow { @apply text-xl; }
-  /* Two versions side by side: one line for each score. */
-  .versions > :not(:only-child) .scores li { @apply w-full; }
-  .versions > :not(:only-child) .scores li > :last-child { @apply flex flex-1 items-baseline justify-between; }
-  .versions > :not(:only-child) .score-change { @apply text-2xl; }
-  .question-list { @apply list-decimal pl-6; }
-  .stamp { @apply mr-1 inline-block border-current bg-page px-2 whitespace-nowrap uppercase; font: italic 900 19px/1.3 var(--plop-font-letter); border-width: 3px; border-radius: var(--plop-radius-box); transform: rotate(-2deg); }
+  /* Two or three versions: one row each, with the scores lined up under each other. */
+  @media (min-width: 768px) {
+    .versions-rows { @apply grid gap-x-5 py-0; grid-template-columns: auto 1fr auto auto; }
+    .versions-rows .version, .versions-rows .scores { @apply grid; grid-template-columns: subgrid; }
+    .versions-rows .version { @apply py-0.5; grid-column: 1 / -1; }
+    .versions-rows .scores { grid-column: 3 / -1; }
+    .versions-rows .version + .version { @apply border-t-2 border-dashed border-rule; }
+    .versions-rows .face { @apply hidden; }
+    .versions-rows .score-change { @apply text-lg; }
+  }
+
+  .attacks { @apply flex flex-wrap items-center gap-3 px-5 pt-1 pb-3; }
+  .stamp { @apply inline-block justify-self-start border-current bg-page px-2 whitespace-nowrap; font: italic 900 19px/1.3 var(--plop-font-letter); border-width: 3px; border-radius: var(--plop-radius-box); transform: rotate(-2deg); }
 
   .activity { @apply flex min-h-0 flex-col bg-page; border-left: 3px solid var(--color-ink); }
   .activity-title { @apply flex items-baseline justify-between border-b-2 border-rule px-4 py-2; }
   .activity-list { @apply min-h-0 flex-1 overflow-y-auto; overflow-anchor: none; }
-  .activity-empty { @apply p-5 text-center; }
   .entry { @apply border-b-2 border-dashed border-rule px-4 py-2 break-words; }
   .entry-refused { background: color-mix(in srgb, var(--plop-bubblegum) 32%, var(--plop-paper)); box-shadow: inset 6px 0 var(--plop-tomato); }
   .entry-refused .entry-marks { @apply font-bold; }
@@ -106,10 +140,10 @@
 
   /* The walkthrough. */
   .driver-popover { @apply max-w-sm bg-page p-4 font-sans text-text; border: 3px solid var(--color-ink); border-radius: var(--plop-radius-box); }
-  .driver-popover-title { font: italic 900 22px/1.15 var(--plop-font-letter); @apply pr-6 text-ink uppercase; }
+  .driver-popover-title { font: italic 900 22px/1.15 var(--plop-font-letter); @apply pr-6 text-ink; }
   .driver-popover-description, .driver-popover-progress-text { @apply text-base text-text; }
   .driver-popover-close-btn { @apply text-2xl text-ink; }
-  .driver-popover-footer-btn { @apply border-2 border-ink bg-page px-3 py-1 text-base font-semibold text-ink; border-radius: var(--plop-radius-box); }
+  .driver-popover-footer-btn { @apply border-2 border-ink bg-page px-3 py-1 text-base font-bold text-ink; border-radius: var(--plop-radius-box); }
   .driver-popover-footer-btn:hover, .driver-popover-next-btn { @apply bg-ink text-page; }
   .driver-popover :focus-visible { outline: 3px solid var(--plop-tomato); outline-offset: 2px; }
 
@@ -119,14 +153,28 @@
   .dialog-top { @apply flex items-center justify-between border-b-2 border-rule px-5 py-2; }
   .dialog-heading { @apply mt-3 text-xl font-bold; }
   .dialog-body { @apply overflow-y-auto px-5 py-3; }
+  .welcome { @apply grid items-center gap-8 px-3 py-2 text-lg sm:grid-cols-[auto_1fr]; }
+  .welcome p { @apply mb-3; }
+  .welcome-example { @apply mb-5 flex flex-wrap gap-x-8 gap-y-3; }
+  .welcome-example li { @apply flex items-center gap-3; }
+  .welcome-example strong { @apply text-refused; font-size: 28px; }
+  .welcome-buttons { @apply flex flex-wrap gap-3; }
+  .welcome-buttons .button-quiet { @apply px-5 py-2 text-lg; }
+  .dialog:has(.welcome) .lettering { font-size: 34px; }
   .profile { @apply flex items-center gap-5 py-1; }
   .facts { @apply mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2; }
-  .facts dt { @apply inline font-semibold; }
+  .facts dt { @apply inline font-bold; }
   .facts dt::after { content: ': '; }
   .facts dd { @apply inline; }
   .ledger li { @apply grid border-b-2 border-dashed border-rule py-1; grid-template-columns: 56px 1fr; }
   .report ul { @apply list-disc pl-6; }
-  .report h4 { @apply mt-2 font-semibold; }
+  .report h4 { @apply mt-2 font-bold; }
   .report + .report { @apply mt-5 border-t-2 border-ink; }
   .quiz { @apply mt-2 list-decimal space-y-3 pl-6; }
+}
+
+/* The stamp comes down. */
+@keyframes land {
+  from { transform: translateY(-10px) rotate(-5deg); }
+  70% { transform: translateY(2px); }
 }

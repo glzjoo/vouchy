@@ -1,4 +1,3 @@
-import { Buddy } from '@plop-ui/react';
 import type { ActivityItem, ControlItem, MessageItem } from '../src/network/activity.ts';
 
 export function Activity({ items }: { items: ActivityItem[] }) {
@@ -8,10 +7,7 @@ export function Activity({ items }: { items: ActivityItem[] }) {
         <span className="lettering">Live activity</span> <span>newest first</span>
       </h2>
       {items.length === 0 && (
-        <div className="activity-empty">
-          <Buddy mood="preview" />
-          <p>Every signed message, choice and stop will show here, with its reason. Press Start task to see the first one.</p>
-        </div>
+        <p className="p-4">Every signed message, choice and stop will show here, with its reason. Press Start task to see the first one.</p>
       )}
       <ol className="activity-list" tabIndex={0} aria-label="Messages and decisions">
         {items.map((item) => (item.kind === 'message' ? <MessageRow key={item.id} item={item} /> : <ControlRow key={item.id} item={item} />))}
@@ -29,13 +25,15 @@ function MessageRow({ item }: { item: MessageItem }) {
       <Time at={at} />
       <p className="entry-title">{accepted ? `${sender} ${did}` : `${who} tried to ${triedTo}`}</p>
       <p>{reason}</p>
-      <p className="entry-marks">
-        <span className={accepted ? 'text-signed' : 'text-refused'}>{accepted ? '\u2713 Accepted' : '\u2717 Refused'}</span>
-        <span className={signatureValid ? 'text-signed' : 'text-refused'}>
-          {signatureValid ? '\u2713 Signature valid' : '\u2717 Signature not valid'}
-        </span>
-        {forgedBy && <span>Really signed by {forgedBy}</span>}
-      </p>
+      {accepted && signatureValid ? <p className="text-signed">{'\u2713'} Accepted, signature valid</p> : (
+        <p className="entry-marks">
+          <span className={accepted ? 'text-signed' : 'text-refused'}>{accepted ? '\u2713 Accepted' : '\u2717 Refused'}</span>
+          <span className={signatureValid ? 'text-signed' : 'text-refused'}>
+            {signatureValid ? '\u2713 Signature valid' : '\u2717 Signature not valid'}
+          </span>
+          {forgedBy && <span>Really signed by {forgedBy}</span>}
+        </p>
+      )}
     </li>
   );
 }

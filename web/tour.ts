@@ -5,8 +5,8 @@ const STEPS: DriveStep[] = [
   {
     element: '.mode',
     popover: {
-      title: 'Welcome to Vouchy',
-      description: 'AI agents find each other, prove who they are and make a quiz together. In replay mode their answers are real ones, recorded earlier.',
+      title: 'Where the answers come from',
+      description: 'In replay mode, the AI answers are real ones that were recorded earlier. You get the same result every time.',
       side: 'bottom',
     },
   },
@@ -35,7 +35,7 @@ const STEPS: DriveStep[] = [
     },
   },
   {
-    element: '.results',
+    element: '.attacks',
     popover: {
       title: 'Attack the network',
       description: 'Steal a name, fake the reviews or hand in invented work. You see what was tried, and every score before and after.',
@@ -53,8 +53,8 @@ const STEPS: DriveStep[] = [
   },
 ];
 
-/** Opens only when someone presses its button, and hands the keyboard focus back to it at the end. */
-export function startTour(button: HTMLElement): void {
+/** Starts only when someone asks for it. At the end, the keyboard focus goes to "Show me around". */
+export function startTour(): void {
   driver({
     steps: STEPS,
     showProgress: true,
@@ -68,6 +68,6 @@ export function startTour(button: HTMLElement): void {
     overlayOpacity: 0.5,
     stagePadding: 4,
     stageRadius: 14,
-    onDestroyed: () => button.focus(),
+    onDestroyed: () => document.getElementById('show-me-around')?.focus(),
   }).drive();
 }

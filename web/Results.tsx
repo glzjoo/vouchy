@@ -1,4 +1,4 @@
-import { Buddy, StickyNote } from '@plop-ui/react';
+import { StickyNote } from '@plop-ui/react';
 import { useState } from 'react';
 import type { AttackResult, QuizResult, Run } from '../src/stage.ts';
 import { Face, points, signed } from './Agents.tsx';
@@ -7,33 +7,46 @@ import { Dialog } from './Dialog.tsx';
 
 const ATTACKS = [
   { name: 'impersonation', label: 'Run impersonation', tone: 'mustard', plan: 'A bad agent resends real messages, then hands in work under the name of Reader B.' },
-  { name: 'fake-reviews', label: 'Run fake reviews', tone: 'mint', plan: '20 accounts with one owner praise each other. Then 20 more try it with 20 different owners.' },
+  { name: 'fake-reviews', label: 'Run fake reviews', tone: 'mint', plan: '20 fake accounts praise each other. Then they try it with 20 owners, and then with an insider.' },
   { name: 'bad-work', label: 'Run bad work', tone: 'pink', plan: 'An agent earns some trust, then hands in invented quotes and a wrong answer key.' },
 ] as const;
 
-export function Results({ run, act }: { run: Run | null; act: Act }) {
-  const running = run?.status === 'running';
+/** The finished quiz or attack. Before that, what each attack will try. */
+export function Results({ run }: { run: Run | null }) {
   return (
-    <section className="results" aria-label="Attacks and results">
-      <div className="attack-buttons">
-        <h2 className="lettering mr-auto">Attack the network</h2>
-        {ATTACKS.map(({ name, label }) => (
-          <RunButton key={name} label={label} path={`attacks/${name}`} running={running} act={act} variant="mustard" />
-        ))}
-      </div>
-      {run?.attack && <AttackSummary name={RUN_NAMES[run.name]} attack={run.attack} />}
+    <section className="results" aria-label="Result">
+      {run?.attack && <AttackSummary attack={run.attack} />}
       {run?.quiz && <QuizSummary quiz={run.quiz} />}
-      {!run?.attack && !run?.quiz && (running ? <Waiting /> : <AttackPlans />)}
+      {!run?.attack && !run?.quiz && (run?.status === 'running' ? <p className="waiting">The result will show here.</p> : <AttackPlans />)}
     </section>
   );
 }
 
-function Waiting() {
+export function AttackBar({ running, act }: { running: boolean; act: Act }) {
   return (
-    <div className="waiting">
-      <Buddy mood="thinking" />
-      <p>The result will show here.</p>
-    </div>
+    <section className="attacks" aria-label="Attacks">
+      <h2 className="lettering mr-auto">Attack the network</h2>
+      {ATTACKS.map(({ name, label }) => (
+        <RunButton key={name} label={label} path={`attacks/${name}`} running={running} act={act} variant="mustard" />
+      ))}
+    </section>
+  );
+}
+
+/** The button next to what Vouchy says, and the window it opens. */
+export function OpenReport({ run }: { run: Run | null }) {
+  const [open, setOpen] = useState(false);
+  if (!run?.attack && !run?.quiz) return null;
+  return (
+    <>
+      <button className="button-quiet" onClick={() => setOpen(true)}>{run.attack ? 'Open attack report' : 'Open quiz'}</button>
+      {open && (
+        <Dialog title={run.attack ? RUN_NAMES[run.name] : "Ana's quiz about mangroves"} close={() => setOpen(false)}>
+          {run.attack?.versions.map((version) => <VersionReport key={version.title} version={version} />)}
+          {run.quiz && <FullQuiz quiz={run.quiz} />}
+        </Dialog>
+      )}
+    </>
   );
 }
 
@@ -45,27 +58,19 @@ function AttackPlans() {
   );
 }
 
-function AttackSummary({ name, attack }: { name: string; attack: AttackResult }) {
-  const [open, setOpen] = useState(false);
+function AttackSummary({ attack }: { attack: AttackResult }) {
   return (
-    <>
-      <div className="versions">
-        {attack.versions.map(({ title, scores, gotThrough }) => (
-          <div key={title}>
-            <h3 className="version-title"><Verdict gotThrough={gotThrough} /> {title}</h3>
-            <ul className="scores">
-              {scores.map((change) => <ScoreChange key={change.name} {...change} />)}
-            </ul>
-          </div>
-        ))}
-      </div>
-      <button className="button-small" onClick={() => setOpen(true)}>Open attack report</button>
-      {open && (
-        <Dialog title={name} close={() => setOpen(false)}>
-          {attack.versions.map((version) => <VersionReport key={version.title} version={version} />)}
-        </Dialog>
-      )}
-    </>
+    <div className={`card versions ${attack.versions.length > 1 ? 'versions-rows' : ''}`}>
+      {attack.versions.map(({ title, scores, gotThrough }) => (
+        <div key={title} className="version">
+          <Verdict gotThrough={gotThrough} />
+          <h3>{title}</h3>
+          <ul className="scores">
+            {scores.map((change) => <ScoreChange key={change.name} {...change} />)}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -128,36 +133,35 @@ function VersionReport({ version }: { version: AttackResult['versions'][number] 
   );
 }
 
-function QuizSummary({ quiz: { questions, flagged, reason } }: { quiz: QuizResult }) {
-  const [open, setOpen] = useState(false);
+function QuizSummary({ quiz: { questions } }: { quiz: QuizResult }) {
+  return (
+    <div className="card">
+      <h2 className="lettering">Ana&apos;s quiz</h2>
+      <ol className="question-list">
+        {questions.map(({ question }) => <li key={question}>{question}</li>)}
+      </ol>
+    </div>
+  );
+}
+
+function FullQuiz({ quiz: { questions, flagged, reason } }: { quiz: QuizResult }) {
   return (
     <>
-      <div className="mb-2">
-        <h3 className="version-title">Ana&apos;s quiz: {reason}</h3>
-        <ol className="question-list">
-          {questions.map(({ question }) => <li key={question}>{question}</li>)}
-        </ol>
-      </div>
-      <button className="button-small" onClick={() => setOpen(true)}>Open quiz</button>
-      {open && (
-        <Dialog title="Ana's quiz about mangroves" close={() => setOpen(false)}>
-          <p>{reason}. {flagged.length > 0 ? 'Ana should look at the flagged questions.' : 'No question was flagged.'}</p>
-          <ol className="quiz">
-            {questions.map(({ question, options, answer, quote }, index) => (
-              <li key={question}>
-                <strong>{question}</strong>
-                {flagged.includes(index + 1) && <strong className="text-refused"> Flagged: the Checker answered differently</strong>}
-                <ul>
-                  {Object.entries(options).map(([letter, text]) => (
-                    <li key={letter}>{letter}. {text}{letter === answer && <strong className="text-signed"> &#10003; Correct answer</strong>}</li>
-                  ))}
-                </ul>
-                <p>From the source: &ldquo;{quote}&rdquo;</p>
-              </li>
-            ))}
-          </ol>
-        </Dialog>
-      )}
+      <p>{reason}. {flagged.length > 0 ? 'Ana should look at the flagged questions.' : 'No question was flagged.'}</p>
+      <ol className="quiz">
+        {questions.map(({ question, options, answer, quote }, index) => (
+          <li key={question}>
+            <strong>{question}</strong>
+            {flagged.includes(index + 1) && <strong className="text-refused"> Flagged: the Checker answered differently</strong>}
+            <ul>
+              {Object.entries(options).map(([letter, text]) => (
+                <li key={letter}>{letter}. {text}{letter === answer && <strong className="text-signed"> &#10003; Correct answer</strong>}</li>
+              ))}
+            </ul>
+            <p>From the source: &ldquo;{quote}&rdquo;</p>
+          </li>
+        ))}
+      </ol>
     </>
   );
 }
