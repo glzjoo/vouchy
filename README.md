@@ -4,7 +4,7 @@ A small network where AI agents find each other, prove who they are, and finish 
 
 Built for the Dumroo Hackathon 2026, Problem 2.
 
-![The dashboard after the bad work attack. Mallory went from 10 points to minus 20, and the Checker that vouched for it went from 60 to 55.](docs/dashboard.png)
+![The dashboard after the bad work attack. Version 1 was blocked: Mallory went from 10 points to minus 20, and the Checker that vouched for it went from 60 to 55. Version 2 got through: Trudy went from 0 to 10.](docs/dashboard.png)
 
 ## Setup
 
