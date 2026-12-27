@@ -85,3 +85,13 @@ it('explains the choice in plain words', () => {
     'Chose A (score 20, 2 finished) over B (score 0, 0 finished). Skipped C: nobody has vouched for it.',
   );
 });
+
+it('names a few skipped agents, and counts them when five or more share a reason', () => {
+  const crowd = (size: number) => Array.from({ length: size }, (_, index) => quizmaker(`Fake ${index + 1}`, { founding: false }));
+  expect(discover(crowd(2), 'quiz', newJob).reason).toBe(
+    'Skipped Fake 1: nobody has vouched for it. Skipped Fake 2: nobody has vouched for it.',
+  );
+  const { reason, candidates } = discover([quizmaker('A', { status: 'stopped' }), ...crowd(40)], 'quiz', newJob);
+  expect(reason).toBe('Skipped A: a person has stopped it. Skipped 40 agents, each for the same reason: nobody has vouched for it.');
+  expect(candidates.filter((candidate) => candidate.reason === 'nobody has vouched for it')).toHaveLength(40);
+});

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { Agent } from '../src/agents/agent.ts';
 import { makeQuiz } from '../src/agents/job.ts';
-import { registerOwner } from '../src/agents/register.ts';
+import { registerAgent, registerOwner } from '../src/agents/register.ts';
 import { readSource } from '../src/agents/reader.ts';
 import { writeQuiz } from '../src/agents/quizmaker.ts';
 import { makeKeys, signText } from '../src/network/crypto.ts';
+import { QUIZMAKER } from '../src/seed.ts';
 import { countRows, envelope, fakeLlm, goodQuiz, madeWith, SOURCE, startWorld, type TestWorld } from './helpers.ts';
 
 const quizNeed = { kind: 'quiz' as const, sourceText: SOURCE };
@@ -141,6 +142,21 @@ describe('registration', () => {
     const keys = makeKeys();
     const sent = envelope(keys, 'register-owner', { name: 'Reader', publicKey: keys.publicKey });
     expect(world.network.receive(sent).reason).toBe('The name "Reader" is taken');
+  });
+
+  const plainOnly = 'A name can only have the letters A to Z, numbers and single spaces';
+  it.each([
+    ['other capitals', 'quizmaker', 'The name "quizmaker" is taken'],
+    ['a space at the end', 'Quizmaker ', plainOnly],
+    ['two spaces', 'Quizmaker  B', plainOnly],
+    ['a Cyrillic letter', 'Quizm\u0430ker', plainOnly],
+    ['a hidden character', 'Quiz\u200bmaker', plainOnly],
+  ])('refuses a name that looks like another, for owners and agents: %s', (_, name, reason) => {
+    const { world, teacher } = startWorld();
+    const keys = makeKeys();
+    expect(registerOwner(new Agent(name, keys, world.network))).toEqual({ accepted: false, reason });
+    const lookalike = new Agent(name, keys, world.network);
+    expect(registerAgent(lookalike, QUIZMAKER, world.keysFor(`owner ${teacher.name}`))).toEqual({ accepted: false, reason });
   });
 });
 

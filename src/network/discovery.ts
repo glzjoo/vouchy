@@ -61,15 +61,25 @@ function whyBehind(loser: DirectoryEntry, winner: DirectoryEntry): string {
   return `tied with ${winner.name}, but registered later`;
 }
 
+const MANY = 5;
+
 /** One sentence per part, written from the same values the ranking used. */
-export function explain(candidates: Candidate[], chosenId: string | null): string {
+function explain(candidates: Candidate[], chosenId: string | null): string {
   const label = (c: Candidate) => `${c.name} (score ${c.score}, ${c.finishedTasks} finished)`;
   const chosen = candidates.find((c) => c.agentId === chosenId);
   const others = candidates.filter((c) => c.eligible && c !== chosen);
-  const skipped = candidates.filter((c) => !c.eligible).map((c) => `Skipped ${c.name}: ${c.reason}.`);
-
-  let choice = 'Nobody can take this task.';
+  let choice = ''; // Nobody can take the task. The reasons below say why.
   if (chosen && others.length === 0) choice = `Chose ${label(chosen)}, the only one who can take it.`;
   if (chosen && others.length > 0) choice = `Chose ${label(chosen)} over ${others.map(label).join(' and ')}.`;
-  return [choice, ...skipped].join(' ');
+  return [choice, ...explainSkipped(candidates.filter((c) => !c.eligible))].filter(Boolean).join(' ');
+}
+
+/** Names the skipped agents, but counts them when many share a reason, like 40 fake accounts. Each keeps its own reason in `candidates`. */
+function explainSkipped(skipped: Candidate[]): string[] {
+  const byReason = Map.groupBy(skipped, ({ reason }) => reason);
+  return [...byReason].flatMap(([reason, group]) =>
+    group.length >= MANY
+      ? [`Skipped ${group.length} agents, each for the same reason: ${reason}.`]
+      : group.map(({ name }) => `Skipped ${name}: ${reason}.`),
+  );
 }

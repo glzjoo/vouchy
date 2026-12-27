@@ -29,7 +29,7 @@ function failAQuiz({ teacher }: TestWorld, worker: Agent, sourceText = `${SOURCE
 function newAgent(test: TestWorld, name: string): Agent {
   const ownerKeys = makeKeys();
   const agent = new Agent(name, makeKeys(), test.world.network);
-  registerOwner(new Agent(`${name}'s owner`, ownerKeys, test.world.network));
+  registerOwner(new Agent(`${name} owner`, ownerKeys, test.world.network));
   expect(registerAgent(agent, QUIZMAKER, ownerKeys).accepted).toBe(true);
   return agent;
 }
@@ -47,6 +47,18 @@ describe('vouching', () => {
     expect(vouchedBy(test, test.agent('Quizmaker B'))).toBe('Reader');
     expect(scoreOf(test, test.agent('Reader'))).toBe(20);
     expect(vouch(test.agent('Reader'), newAgent(test, 'Newcomer')).reason).toBe('Reader has 5 points to stake, and vouching takes 15');
+  });
+
+  it('does not let a teacher pick a favourite over an agent with a higher score', async () => {
+    const { test } = await worldAfter(2);
+    const quizmakerB = test.agent('Quizmaker B');
+    vouch(test.agent('Reader'), quizmakerB);
+    const before = countRows(test.world, 'tasks');
+    const hire = () => test.teacher.send('hire', { workerId: quizmakerB.id, need: { kind: 'quiz', sourceText: SOURCE } });
+    expect(hire()).toEqual({ accepted: false, reason: "Quizmaker B can't be hired: lower score than Quizmaker (0 against 20)" });
+    expect(countRows(test.world, 'tasks')).toBe(before);
+    test.world.stop(test.agent('Quizmaker').id);
+    expect(hire().accepted).toBe(true); // Now it is the best one available.
   });
 
   it('does not count reviews as something to stake', async () => {
@@ -70,7 +82,8 @@ describe('vouching', () => {
     const { test } = await worldAfter(2);
     const [reader, quizmakerB] = [test.agent('Reader'), test.agent('Quizmaker B')];
     vouch(reader, quizmakerB);
-    const tasks = [`${SOURCE} One.`, `${SOURCE} Two.`].map((sourceText) => test.teacher.send('hire', { workerId: quizmakerB.id, need: { kind: 'quiz', sourceText } }).taskId!);
+    test.world.stop(test.agent('Quizmaker').id); // Otherwise Quizmaker ranks higher and gets both jobs.
+    const tasks =[`${SOURCE} One.`, `${SOURCE} Two.`].map((sourceText) => test.teacher.send('hire', { workerId: quizmakerB.id, need: { kind: 'quiz', sourceText } }).taskId!);
     for (const taskId of tasks) quizmakerB.accept(taskId);
 
     quizmakerB.send('deliver', { taskId: tasks[0]!, output: '{}', madeWith });

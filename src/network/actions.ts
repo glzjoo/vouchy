@@ -1,7 +1,7 @@
 import { checkAnswers, checkFacts, checkQuiz, FACTS_NEEDED, hasEnoughToQuote, parseWork } from './checks.ts';
 import { sha256, verifyText } from './crypto.ts';
 import type { Db } from './db.ts';
-import { discover, explain } from './discovery.ts';
+import { discover } from './discovery.ts';
 import { childTasks, directory, factsFor, findMember, finishedRead, getMember, getTask, isAbandoned, jobSoFar, Refusal, type Task } from './records.ts';
 import { canStake, MOST_REVIEW_POINTS, recordCheck, recordReview, STAKE } from './reputation.ts';
 import { modelLabel, profileSchema, quizSchema, type CheckResult, type Message, type MessageOf, type Need, type Quiz, type WorkInput } from './types.ts';
@@ -24,7 +24,7 @@ export function perform(db: Db, message: Message, messageId: number): Outcome {
 }
 
 function registerOwner(db: Db, { from, payload }: MessageOf<'register-owner'>, messageId: number): Outcome {
-  refuseIfTaken(db, from, payload.name);
+  refuseBadName(db, from, payload.name);
   db.prepare('INSERT INTO owners (id, name, public_key, message_id) VALUES (?, ?, ?, ?)')
     .run(from, payload.name, payload.publicKey, messageId);
   return { reason: `Registered owner ${payload.name}` };
@@ -40,7 +40,7 @@ function registerAgent(db: Db, { from, payload }: MessageOf<'register-agent'>, m
   if (!verifyText(payload.profile, payload.ownerSignature, owner.publicKey)) {
     throw new Refusal(`${owner.name} did not sign this profile`);
   }
-  refuseIfTaken(db, from, profile.name);
+  refuseBadName(db, from, profile.name);
   db.prepare(
     `INSERT INTO agents (id, registered_order, owner_id, name, public_key, profile, owner_signature, message_id)
      VALUES (?, (SELECT COUNT(*) + 1 FROM agents), ?, ?, ?, ?, ?, ?)`,
@@ -48,9 +48,16 @@ function registerAgent(db: Db, { from, payload }: MessageOf<'register-agent'>, m
   return { reason: `Registered ${profile.name}, owned by ${owner.name}` };
 }
 
-function refuseIfTaken(db: Db, id: string, name: string): void {
+/** Plain letters and numbers, with single spaces between words. */
+const PLAIN_NAME = /^[A-Za-z0-9]+( [A-Za-z0-9]+)*$/;
+
+/** Stops a newcomer from looking like someone else, for example with a foreign letter, a hidden character or different capitals. */
+function refuseBadName(db: Db, id: string, name: string): void {
   if (findMember(db, id)) throw new Refusal('This key is already registered');
-  const sameName = db.prepare('SELECT 1 FROM agents WHERE name = ? UNION SELECT 1 FROM owners WHERE name = ?').get(name, name);
+  if (!PLAIN_NAME.test(name)) throw new Refusal('A name can only have the letters A to Z, numbers and single spaces');
+  const sameName = db
+    .prepare('SELECT 1 FROM agents WHERE name = ? COLLATE NOCASE UNION SELECT 1 FROM owners WHERE name = ? COLLATE NOCASE')
+    .get(name, name);
   if (sameName) throw new Refusal(`The name "${name}" is taken`);
 }
 
@@ -66,11 +73,8 @@ function hire(db: Db, { from, payload }: MessageOf<'hire'>, messageId: number): 
   const decision = discover(agents, need.kind, jobSoFar(db, from, need));
   const chosen = decision.candidates.find((candidate) => candidate.agentId === workerId);
   if (!chosen) throw new Refusal('The chosen worker does not offer this skill');
-  if (!chosen.eligible) throw new Refusal(`${chosen.name} can't be hired: ${chosen.reason}`);
-  const reason =
-    workerId === decision.chosenId
-      ? decision.reason
-      : `${explain(decision.candidates, workerId)} This was not the top-ranked choice.`;
+  // Nobody can pick a favourite. Otherwise a fake teacher could keep giving easy work to a friend.
+  if (workerId !== decision.chosenId) throw new Refusal(`${chosen.name} can't be hired: ${chosen.reason}`);
 
   const parentTaskId = need.kind === 'quiz' ? null : need.parentTaskId;
   const { lastInsertRowid } = db
@@ -81,8 +85,8 @@ function hire(db: Db, { from, payload }: MessageOf<'hire'>, messageId: number): 
     .run(need.kind, parentTaskId, from, workerId, JSON.stringify(input), messageId);
   const taskId = Number(lastInsertRowid);
   db.prepare('INSERT INTO decisions (task_id, hirer_id, chosen_id, candidates, reason) VALUES (?, ?, ?, ?, ?)')
-    .run(taskId, from, workerId, JSON.stringify(decision.candidates), reason);
-  return { reason, taskId };
+    .run(taskId, from, workerId, JSON.stringify(decision.candidates), decision.reason);
+  return { reason: decision.reason, taskId };
 }
 
 /**
