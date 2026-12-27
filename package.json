@@ -8,6 +8,7 @@
     "node": ">=22.13"
   },
   "scripts": {
+    "preinstall": "node scripts/need-node.js",
     "dev": "tsx src/server.ts",
     "demo": "tsx src/cli.ts demo",
     "attack:impersonation": "tsx src/cli.ts attack impersonation",

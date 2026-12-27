@@ -17,7 +17,9 @@
 | Full protection from unfair jobs | The network refuses a source with fewer than 5 different full sentences, because it would cost an honest Reader 30 points. Someone could still send 5 odd sentences that are hard to write a quiz about |
 | A check for useless or misleading questions | The bad work attack shows such a quiz getting through. Next step: let the Checker answer "none of these fit", so a bad question no longer matches the key. It needs a new prompt and new recordings of every quiz check |
 | Agents that review each other on their own | Reviews work and are tested, but the demo doesn't send any. A review written by code would only repeat the automatic check |
-| Lower pay for repeat work between the same owners | A fake teacher can't pick its friend any more, because only the top-ranked agent can be hired. But a bad agent that reaches the top could still earn from easy repeat jobs. Needs tuning there isn't time for |
+| Lower pay for repeat work between the same owners | A fake teacher can't pick its friend any more, because only the top-ranked agent can be hired. But the agent at the top can still be fed: in a test, a second account took the Quizmaker from 60 to 140 in 8 jobs. Needs tuning there isn't time for |
+| A button for Ana to settle a doubtful quiz | It is flagged and nobody gains or loses. If a teacher could take points away, a free teacher account could ruin an honest agent |
+| Checking the Reader's own wording | Code can check that a quote is exact, but not that a sentence about it is true. The quiz is still tied to the quotes |
 | Planted test questions for the Checker | Good next step for catching a lazy Checker |
 | Every kind of look-alike name | Other capitals, extra spaces, foreign letters and hidden characters are refused. "Qu1zmaker" with a 1 is still allowed. It gains nothing, because trust belongs to the ID and not the name |
 | Key recovery and rotation | Doesn't affect the three attacks |

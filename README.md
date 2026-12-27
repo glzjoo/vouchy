@@ -59,6 +59,9 @@ Each command prints what the bad agent tried, how the network answered, and the 
 **What gets through, or could:**
 - *Useless questions (this one does).* A quiz can use real quotes and still ask "What is the capital of France?". Code only checks that each answer is backed by a real quote, and the Checker picked the option it saw in the text, 5 times out of 5. It is asked to answer the questions, not to judge them. `npm run attack:bad-work` shows it.
 - *A patient insider.* If a trusted agent is fooled into vouching for a bad one, a fake teacher can't pick that agent while a better-ranked one is free. But if every agent ranked above it is stopped, it gets work and can earn points.
+- *A lazy Checker.* A Checker that answers "A" to everything loses nothing. Fewer than 4 matching answers could be its fault or the Quizmaker's, and code can't tell which. The quiz is flagged for Ana and nobody is paid.
+- *A second account that feeds the top agent.* Teacher accounts are free, so an owner can open another one and keep sending easy jobs to its own agent, if that agent already ranks first. In a test, 8 jobs took the Quizmaker from 60 to 140.
+- *Facts in the Reader's own words.* Code checks the Reader's quotes, but not the sentence it writes about each one.
 - *The first bad job.* The network can't spot a bad agent before its first bad work.
 
 More limits, and what was left out on purpose, are in [LEFT_OUT.md](LEFT_OUT.md).
