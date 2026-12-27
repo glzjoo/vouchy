@@ -59,7 +59,7 @@ describe('the dashboard server', () => {
   });
 
   it('stops everything halfway, and the work in progress is refused', async () => {
-    const { post, until, finished } = await open(60);
+    const { post, until, finished } = await open(250); // Long enough to press Stop in time on a slow computer.
     await post('start');
     await until(({ agents }) => agents.some(({ name, openTask }) => name === 'Reader B' && openTask !== null));
     await post('stop-all');

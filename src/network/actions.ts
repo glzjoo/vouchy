@@ -142,19 +142,23 @@ function deliver(db: Db, { from, payload }: MessageOf<'deliver'>, messageId: num
     .run(payload.output, failed ? 'failed' : 'delivered', JSON.stringify(check), messageId, task.id);
 
   const cause = { taskId: task.id, messageId, reason: check.reason };
+  const earnsPoints = isForTrustedTeacher(db, task);
   if (failed) recordCheck(db, from, false, cause);
   if (check.verdict === 'passed') {
-    if (task.kind === 'read') recordCheck(db, from, true, cause);
+    if (task.kind === 'read' && earnsPoints) recordCheck(db, from, true, cause);
     // A quiz earns nothing on delivery. The Quizmaker is paid when the Checker's answers match.
     if (task.kind === 'check') {
       const quiz = parentQuiz(db, task);
-      recordCheck(db, from, true, cause);
-      recordCheck(db, quiz.workerId, true, { ...cause, taskId: quiz.id });
+      if (earnsPoints) {
+        recordCheck(db, from, true, cause);
+        recordCheck(db, quiz.workerId, true, { ...cause, taskId: quiz.id });
+      }
       failDoubtfulChecker(db, quiz.id, messageId, check.reason);
     }
   }
   const outcome = `Task ${task.id} ${failed ? 'failed its check' : 'was checked'}: ${check.reason}`;
-  return { reason: `${outcome}. It says it used ${modelLabel(payload.madeWith)}`, taskId: task.id, check };
+  const unpaid = check.verdict === 'passed' && !earnsPoints ? '. No points, because the teacher is new' : '';
+  return { reason: `${outcome}${unpaid}. It says it used ${modelLabel(payload.madeWith)}`, taskId: task.id, check };
 }
 
 /**
@@ -235,6 +239,15 @@ function review(db: Db, { from, payload }: MessageOf<'review'>, messageId: numbe
   db.prepare('INSERT INTO reviews (task_id, reviewer_id, subject_id, thumbs, weight, message_id) VALUES (?, ?, ?, ?, ?, ?)')
     .run(task.id, from, subject.id, thumbs, weight, messageId);
   return { reason: `${reason} for ${subject.name}, weight ${weight} of ${MOST_REVIEW_POINTS}`, taskId: task.id };
+}
+
+/**
+ * Teacher accounts are free, so good work for a new one earns nothing. Otherwise an owner could open more
+ * accounts and feed easy jobs to its own agent. Bad work still costs points, whoever asked.
+ */
+function isForTrustedTeacher(db: Db, task: Task): boolean {
+  const quiz = task.kind === 'quiz' ? task : parentQuiz(db, task);
+  return db.prepare('SELECT 1 FROM owners WHERE id = ? AND trusted_teacher = 1').get(quiz.requesterId) !== undefined;
 }
 
 function parentQuiz(db: Db, task: Task): Task {

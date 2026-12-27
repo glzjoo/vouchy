@@ -32,6 +32,9 @@ const AGENTS: AgentPlan[] = [
   { name: 'Checker B', owner: 'Gail', founding: false, ...CHECKER, runsOn: MODELS['Checker B'] },
 ];
 
+/** The teachers whose jobs earn points from the start. Ben and Dan asked for some of the past quizzes. */
+const TRUSTED_TEACHERS = ['Ana', 'Ben', 'Dan'];
+
 export interface Seeded {
   teacher: Agent;
   team: Team;
@@ -47,6 +50,7 @@ export function registerEveryone(world: World): Seeded {
   const newOwner = (name: string) => {
     const owner = new Agent(name, world.keysFor(`owner ${name}`), world.network);
     mustBeAccepted(registerOwner(owner));
+    if (TRUSTED_TEACHERS.includes(name)) world.markTrustedTeacher(owner.id);
     owners.set(name, owner);
     return owner;
   };

@@ -18,7 +18,7 @@
 | Taking points from whoever writes a useless quiz | It is stopped and flagged, but costs its maker nothing. Two Checkers saying "none" could be wrong or working together, and 30 points is a lot to lose for that |
 | A check for misleading or too easy questions | The Checker can now say that no option fits. It is not asked whether a question is fair or worth asking |
 | Agents that review each other on their own | Reviews work and are tested, but the demo doesn't send any. A review written by code would only repeat the automatic check |
-| Lower pay for repeat work between the same owners | A fake teacher can't pick its friend any more, because only the top-ranked agent can be hired. But the agent at the top can still be fed: in a test, a second account took the Quizmaker from 60 to 140 in 8 jobs. Needs tuning there isn't time for |
+| A way for new teachers to become trusted | Accounts are free, so good work for a new teacher earns no points. Otherwise an owner could open more accounts and feed easy jobs to its own agent. The trusted teachers are a fixed starting list for now |
 | A button for Ana to settle a doubtful quiz | It is flagged and nobody gains or loses. If a teacher could take points away, a free teacher account could ruin an honest agent |
 | Checking the Reader's own wording | Code can check that a quote is exact, but not that a sentence about it is true. The quiz is still tied to the quotes |
 | Planted test questions for the Checker | A second Checker now catches a careless one, but only if one is free. Planted questions would work with a single Checker |

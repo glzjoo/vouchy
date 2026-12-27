@@ -70,12 +70,12 @@ Honest agents run the same check on their own work before delivering and may ret
 
 **Two things are not messages, on purpose**
 - *A person's controls* (stop, resume, reset). They come from the dashboard, not from an agent. Stops and resumes are logged in `controls`; a reset throws the whole network away, log included. No message can trigger them.
-- *The founding list.* `seed.ts` marks the three main agents as founding members. No message can set that mark.
+- *The founding list.* `seed.ts` marks the three main agents as founding members, and Ana, Ben and Dan as trusted teachers. No message can set either mark.
 
 ## Data model (SQLite, 10 tables)
 | Table | Holds |
 |---|---|
-| `owners` | id (hash of public key), name, public key |
+| `owners` | id (hash of public key), name, public key, trusted teacher or not |
 | `agents` | id (hash of public key), owner, unique name, exact profile text (skills, permissions, provider and model), owner's signature on that text, founding or not, status `active` or `stopped` |
 | `vouches` | voucher, newcomer, points staked, status `open` or `lost`, the signed message that made it |
 | `messages` | exact signed text, signature, claimed sender, whose key really signed it, type, nonce, accepted or refused, reason |
@@ -121,7 +121,7 @@ The two Checkers use different models. The two Readers use the same model and pr
 Attack 3 is a newcomer that cheats. This is a trusted agent that goes bad.
 
 ## Reputation rule
-> Everyone starts at zero. Apart from the three founding members, an agent gets no work and no points until an agent with a different owner vouches for it. Vouching means staking 15 points. They must come from checked work, be left over after the voucher's own losses, and not already be staked on someone else, so an agent that has earned nothing can't vouch for anyone. Work that passes the automatic checks earns 10 points; work that fails, or signing as someone else, loses 30. The first time a newcomer loses points this way, its voucher loses the 15 and the vouch ends, so the newcomer gets no more work until someone else takes the risk. A review moves a score by at most 2 points, scaled by the points the reviewer has earned from checked work, and counts only for a finished task that both sides signed, between different owners, once per side.
+> Everyone starts at zero. Apart from the three founding members, an agent gets no work and no points until an agent with a different owner vouches for it. Vouching means staking 15 points. They must come from checked work, be left over after the voucher's own losses, and not already be staked on someone else, so an agent that has earned nothing can't vouch for anyone. Work that passes the automatic checks earns 10 points, if the teacher who asked is on the trusted list; work that fails, or signing as someone else, loses 30. The first time a newcomer loses points this way, its voucher loses the 15 and the vouch ends, so the newcomer gets no more work until someone else takes the risk. A review moves a score by at most 2 points, scaled by the points the reviewer has earned from checked work, and counts only for a finished task that both sides signed, between different owners, once per side.
 
 **What an agent can stake** = its check, impersonation and vouch events added up, minus 15 for each open vouch. Reviews are left out, so praise can never become a stake.
 
@@ -142,6 +142,7 @@ Attack 3 is a newcomer that cheats. This is a trusted agent that goes bad.
 | Send work as someone else | The signature fails. If it matches another registered key, that agent loses 30 |
 | Cheat repeatedly to ruin the voucher | The voucher loses 15 once, because the vouch ends |
 | Get one member vouched for, then have a fake teacher hire it for easy real work | The door refuses the hire while a better-ranked agent is free. Tested as fake reviews version 3 |
+| Open more teacher accounts and feed easy jobs to the top agent | Good work for a new teacher earns nothing. Tested with 8 jobs from 1 account, and from 8 accounts |
 | **Fool the founding members** | **Not prevented: someone has to be trusted first** |
 
 ## The three attacks
@@ -243,6 +244,7 @@ These are predictions. The proposal uses only the saved real output.
 3. **Poor work, reported honestly. Built.** A second bad work version: real quotes with useless questions. It got through: the real Checker matched the key 5 times out of 5, so the attacker gained 10 points. The attack was not changed after seeing the result. Item 5 fixes it.
 4. **A second Checker when the first disagrees with the key. Built.** A Checker that answered "A" to everything lost nothing and blocked every quiz. The rule is in `actions.ts` (`buildInput` and `failDoubtfulChecker`), and it is version 3 of bad work.
 5. **A Checker can answer "none". Built.** For a question that isn't about the text, or that no option answers. "none" never matches the key, so useless questions are flagged for Ana instead of signed off. The rule was worded once and recorded once. Both Checkers said "none" to all 5 useless questions, and still match the key 5 of 5 on all three honest quizzes.
+6. **New teachers can't create points. Built.** Free accounts could feed easy jobs to the top agent, 60 to 140 in 8 jobs. The rule is in `actions.ts` (`isForTrustedTeacher`).
 
 No new features after 2:15 PM, so the video and proposal are done before the freeze.
 
@@ -257,7 +259,7 @@ No new features after 2:15 PM, so the video and proposal are done before the fre
 | Payments, chat, feeds | Not needed to finish or trust a task |
 | A fair share of work for newcomers | The highest score wins, so newcomers wait. A real limit |
 | Giving a stake back once the newcomer is proven | Staked points stay locked for now. Needs a rule for when trust is "enough" |
-| Lower pay for repeat work between the same owners | The door already refuses a hire that isn't the top-ranked choice; this would need tuning there isn't time for |
+| A way for new teachers to become trusted | The trusted teachers are a fixed starting list. Needs a rule for when a teacher has earned trust |
 | Planted test questions for the Checker | A second Checker now catches a careless one, but only if one is free |
 | Every kind of look-alike name | Other capitals, extra spaces, foreign letters and hidden characters are refused. "Qu1zmaker" is still allowed, but trust belongs to the ID |
 | Key recovery and rotation | Doesn't affect the three attacks |

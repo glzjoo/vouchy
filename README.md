@@ -66,7 +66,8 @@ Each command prints what the bad agent tried, how the network answered, and the 
 - *A patient insider.* If a trusted agent is fooled into vouching for a bad one, a fake teacher can't pick that agent while a better-ranked one is free. But if every agent ranked above it is stopped, it gets work and can earn points.
 - *A lazy Checker with nobody to replace it.* It is only caught if a second Checker is free. If not, or if both disagree with the key, code can't tell who is wrong. The quiz is flagged for Ana and nobody gains or loses.
 - *A bad Quizmaker and a bad second Checker together.* If both back the same wrong key, an honest first Checker loses 30 points.
-- *A second account that feeds the top agent.* Teacher accounts are free, so an owner can open another one and keep sending easy jobs to its own agent, if that agent already ranks first. In a test, 8 jobs took the Quizmaker from 60 to 140.
+- *A trusted teacher who feeds an agent.* Only jobs from the teachers on the starting list earn points, so feeding it from extra accounts earns nothing: 8 easy jobs used to take the Quizmaker from 60 to 140, and now it stays at 60. But a teacher on that list could still do it.
+- *New teachers don't count yet.* They get their quizzes, but good work for them earns nothing, and there is no way for them to become trusted.
 - *Facts in the Reader's own words.* Code checks the Reader's quotes, but not the sentence it writes about each one.
 - *The first bad job.* The network can't spot a bad agent before its first bad work.
 
@@ -89,7 +90,7 @@ More limits, and what was left out on purpose, are in [LEFT_OUT.md](LEFT_OUT.md)
 
 | What happens | Points |
 |---|---|
-| Work passes the automatic checks | +10 |
+| Work passes the automatic checks | +10, or 0 if the teacher who asked is new |
 | Work fails them, or an agent signs as someone else | -30 |
 | An agent you vouched for loses points | -15, once |
 | A review from someone you finished a task with | at most 2 either way, and 0 from a new account |

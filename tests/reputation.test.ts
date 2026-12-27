@@ -106,6 +106,33 @@ describe('vouching', () => {
   });
 });
 
+describe('jobs from new teachers', () => {
+  const newTeacher = (test: TestWorld, name: string): Agent => {
+    const teacher = new Agent(name, makeKeys(), test.world.network);
+    expect(registerOwner(teacher).accepted).toBe(true);
+    return teacher;
+  };
+  const allScores = (test: TestWorld) => test.world.network.directory().map(({ name, score }) => [name, score]);
+
+  it.each([1, 8])('earn no points for 8 easy jobs from %i free account(s), but the quizzes get made', async (accounts) => {
+    const { test } = await worldAfter(2);
+    const before = allScores(test);
+    const teachers = Array.from({ length: accounts }, (_, index) => newTeacher(test, `Second account ${index + 1}`));
+    for (let i = 0; i < 8; i++) {
+      const job = await makeQuiz(teachers[i % accounts]!, SOURCE, test.team);
+      expect(job.result.verdict).toBe('passed');
+    }
+    expect(countRows(test.world, 'receipts')).toBe((2 + 8) * 3);
+    expect(allScores(test)).toEqual(before);
+  });
+
+  it('still cost points when the work is bad', async () => {
+    const { test } = await worldAfter(2);
+    failAQuiz({ ...test, teacher: newTeacher(test, 'New teacher') }, test.agent('Quizmaker'));
+    expect(scoreOf(test, test.agent('Quizmaker'))).toBe(20 + FAILED_CHECK);
+  });
+});
+
 describe('reviews', () => {
   it('weighs a review by what its author has earned: 0 for a new account, 2 at most', () => {
     expect([-30, 0, 19, 20, 39, 40, 1000].map(reviewWeight)).toEqual([0, 0, 0, 1, 1, 2, 2]);

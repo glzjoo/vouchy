@@ -19,6 +19,8 @@ export interface World {
   keysFor(name: string): Keys;
   /** Marks the members everyone trusts from the start. No message can do this. */
   markFounding(agentId: string): void;
+  /** Marks a teacher whose jobs can earn points. No message can do this, because anyone can make a teacher account. */
+  markTrustedTeacher(ownerId: string): void;
   /** A person's controls. No message can do these either. */
   stop(agentId: string): void;
   resume(agentId: string): void;
@@ -55,6 +57,9 @@ export function createWorld({ llm, dbPath = ':memory:', keysFolder, clock = Date
     },
     markFounding: (agentId) => {
       db.prepare('UPDATE agents SET founding = 1 WHERE id = ?').run(agentId);
+    },
+    markTrustedTeacher: (ownerId) => {
+      db.prepare('UPDATE owners SET trusted_teacher = 1 WHERE id = ?').run(ownerId);
     },
     stop: (agentId) => stopAgent(db, clock(), agentId),
     resume: (agentId) => resumeAgent(db, clock(), agentId),

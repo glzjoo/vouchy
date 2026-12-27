@@ -27,6 +27,7 @@ export function openDb(path: string): Db {
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL UNIQUE,
       public_key TEXT NOT NULL,
+      trusted_teacher INTEGER NOT NULL DEFAULT 0, -- only jobs from a trusted teacher earn points
       message_id INTEGER NOT NULL REFERENCES messages(id)
     );
 
