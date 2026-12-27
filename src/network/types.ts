@@ -37,7 +37,8 @@ export const quizSchema = z.object({
 });
 export type Quiz = z.infer<typeof quizSchema>;
 
-export const answersSchema = z.object({ answers: z.array(optionLetter) });
+/** A Checker answers "none" when no option fits the question. The key is always a letter, so "none" never matches it. */
+export const answersSchema = z.object({ answers: z.array(z.enum([...optionLetter.options, 'none'])) });
 export type Answers = z.infer<typeof answersSchema>;
 
 /** What a worker is given. Only a Quizmaker gets facts; only a Checker gets questions. */

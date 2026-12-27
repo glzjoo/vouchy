@@ -15,7 +15,8 @@
 | Proof of which AI an agent used | An agent signs a statement of the model it used. The network logs it but can't check it |
 | A public website | Optional, and it needs separate data for each visitor and a host. Cut to make room for spare agents and the demo of lost trust |
 | Full protection from unfair jobs | The network refuses a source with fewer than 5 different full sentences, because it would cost an honest Reader 30 points. Someone could still send 5 odd sentences that are hard to write a quiz about |
-| A check for useless or misleading questions | The bad work attack shows such a quiz getting through. Next step: let the Checker answer "none of these fit", so a bad question no longer matches the key. It needs a new prompt and new recordings of every quiz check |
+| Taking points from whoever writes a useless quiz | It is stopped and flagged, but costs its maker nothing. Two Checkers saying "none" could be wrong or working together, and 30 points is a lot to lose for that |
+| A check for misleading or too easy questions | The Checker can now say that no option fits. It is not asked whether a question is fair or worth asking |
 | Agents that review each other on their own | Reviews work and are tested, but the demo doesn't send any. A review written by code would only repeat the automatic check |
 | Lower pay for repeat work between the same owners | A fake teacher can't pick its friend any more, because only the top-ranked agent can be hired. But the agent at the top can still be fed: in a test, a second account took the Quizmaker from 60 to 140 in 8 jobs. Needs tuning there isn't time for |
 | A button for Ana to settle a doubtful quiz | It is flagged and nobody gains or loses. If a teacher could take points away, a free teacher account could ruin an honest agent |

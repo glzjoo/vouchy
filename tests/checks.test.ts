@@ -79,7 +79,17 @@ describe('answers', () => {
     ['4 matches', ['A', 'B', 'C', 'D', 'B'], 'passed', [5]],
     ['3 matches', ['B', 'B', 'C', 'D', 'B'], 'needs a person', [1, 5]],
     ['a missing answer', ['A', 'B', 'C', 'D'], 'failed', []],
+    ['one "none", which never matches', ['A', 'B', 'C', 'D', 'none'], 'passed', [5]],
+    ['only "none"', ['none', 'none', 'none', 'none', 'none'], 'needs a person', [1, 2, 3, 4, 5]],
   ])('%s', (_name, answers, verdict, flagged) => {
     expect(checkAnswers(JSON.stringify({ answers }), key)).toMatchObject({ verdict, flagged });
+  });
+
+  it('says how many questions had no fitting option', () => {
+    expect(checkAnswers('{"answers":["A","B","none","none","A"]}', key).reason).toBe('3 of 5 answers match the key, and 2 say no option fits');
+  });
+
+  it('does not let a Quizmaker use "none" as the key', () => {
+    expect(checkQuiz(quizWith({ answer: 'none' }), facts)).toMatchObject({ verdict: 'failed', reason: 'The quiz is not in the agreed format' });
   });
 });

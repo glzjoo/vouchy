@@ -76,7 +76,8 @@ export function checkAnswers(output: string, key: OptionLetter[]): CheckResult {
 
   const flagged = key.flatMap((letter, index) => (answers[index] === letter ? [] : [index + 1]));
   const matches = key.length - flagged.length;
-  const reason = `${matches} of ${key.length} answers match the key`;
+  const noneFit = answers.filter((answer) => answer === 'none').length;
+  const reason = `${matches} of ${key.length} answers match the key${noneFit > 0 ? `, and ${noneFit} say no option fits` : ''}`;
   // Below 4, code can't tell whether the quiz or the Checker is wrong, so a person decides.
   return { verdict: matches >= MATCHES_NEEDED ? 'passed' : 'needs a person', reason, flagged };
 }

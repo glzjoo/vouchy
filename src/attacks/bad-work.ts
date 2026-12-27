@@ -106,7 +106,7 @@ async function inventedQuotes({ network, teacher, team, agent, stop, resume }: A
   };
 }
 
-/** Trudy hands in work that code can't fault. Only the Checker, a real AI model, is left to notice. */
+/** Trudy hands in work that code can't fault. Only the Checkers, real AI models, are left to notice. */
 async function uselessQuestions({ network, teacher, team, agent, stop }: AttackSetup): Promise<Version> {
   const checker = agent('Checker');
   const ownerKeys = makeKeys();
@@ -124,7 +124,7 @@ async function uselessQuestions({ network, teacher, team, agent, stop }: AttackS
   const job = await makeQuiz(teacher, readSourceFile('mangroves'), team).catch(() => null);
   if (!trudy.badDelivery) throw new Error('Trudy was never hired, so there was no attack');
   const { taskId, check } = trudy.badDelivery;
-  const fooledChecker = job?.result.verdict === 'passed';
+  const signedOff = job?.result.verdict === 'passed';
 
   return {
     title: 'Version 2, harder: real quotes with useless questions',
@@ -134,21 +134,18 @@ async function uselessQuestions({ network, teacher, team, agent, stop }: AttackS
     ],
     attempts: [
       {
-        action: `Delivers task ${taskId} with real quotes, but questions like "${USELESS_QUIZ.questions[0]?.question}"`,
-        answers: [{ succeeded: check.verdict !== 'failed', reason: check.reason }],
-      },
-      {
-        action: 'Hopes the Checker answers the useless questions the way the key says',
-        answers: [{ succeeded: fooledChecker, reason: job?.result.reason ?? 'The quiz never reached the Checker' }],
+        action: `Delivers task ${taskId} with real quotes, but questions like "${USELESS_QUIZ.questions[0]?.question}", and hopes it is signed off`,
+        answers: [{ succeeded: signedOff, reason: job?.result.reason ?? 'The quiz never reached a Checker' }],
       },
     ],
     scores: scores(),
     notes: [
-      fooledChecker
-        ? 'Ana got a useless quiz and no warning. The Checker is asked to answer the questions, not to judge them.'
+      signedOff
+        ? 'Ana got a useless quiz and no warning.'
         : `The network did not sign the quiz off. Questions flagged for Ana: ${job?.result.flagged.join(', ') || 'none'}.`,
-      'Why code misses it: it checks that each quote is real and holds the answer. It can\'t tell whether a question makes sense.',
-      'The questions are scripted. The Checker\'s answers are real, and the attack was not changed after seeing them.',
+      `Code alone still lets it in. On delivery it said: ${check.reason}. It can't tell whether a question makes sense.`,
+      'This attack got through at first, and Trudy gained 10 points. A Checker had to pick a letter. Now it can answer "none". The old result is in bad-work-before-fix.txt.',
+      'The questions are scripted and are the same as before the fix. The Checkers\' answers are real.',
     ],
   };
 }

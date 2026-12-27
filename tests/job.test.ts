@@ -57,6 +57,23 @@ describe('a second Checker', () => {
     expect(getDecision(test.world.db, job.checkTaskId).reason).toMatch('Skipped Checker: its owner is already on this job as the Checker');
   });
 
+  it('catches a Checker that says "none" to an honest quiz, the same way', async () => {
+    const test = lazyChecker();
+    turnBad(test.world, test, 'Checker', { answers: ['none', 'none', 'none', 'none', 'none'] });
+    expect((await run(test)).result.verdict).toBe('passed');
+    expect(scores(test)).toMatchObject({ Checker: -30, 'Checker B': 10, Quizmaker: 10 });
+  });
+
+  it('agrees that no option fits, so the quiz is not signed off and nobody gains or loses', async () => {
+    const test = startWorld(fakeLlm({ check: { answers: ['none', 'none', 'none', 'none', 'none'] } }));
+    test.world.markFounding(test.agent('Checker B').id);
+    const job = await run(test);
+    expect(job.result).toMatchObject({ verdict: 'needs a person', flagged: [1, 2, 3, 4, 5] });
+    expect(scores(test)).toMatchObject({ Checker: 0, 'Checker B': 0, Quizmaker: 0 });
+    expect(checks(test)).toEqual(['delivered', 'delivered']);
+    expect(test.world.network.task(test.teacher.id, job.quizTaskId).status).toBe('delivered');
+  });
+
   it('leaves it to a person when both disagree with the key, and nobody asks a third', async () => {
     const test = lazyChecker(fakeLlm({ check: allA }));
     const job = await run(test);

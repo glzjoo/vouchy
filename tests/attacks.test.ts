@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { formatReport, whatGotThrough, type Report } from '../src/attacks/report.ts';
-import { chooseClients } from '../src/llm/client.ts';
+import { chooseClients, type LlmSet } from '../src/llm/client.ts';
 import { createWorld } from '../src/network/world.ts';
 import { runAttack, type AttackName } from '../src/run-attack.ts';
 import { countRows } from './helpers.ts';
@@ -78,21 +78,33 @@ describe('bad work', () => {
     expect(world.network.directory().find(({ name }) => name === 'Mallory')!.vouchedBy).toBeNull();
   });
 
-  it('is reported as getting through in version 2, where the quotes are real but the questions are useless', async () => {
+  it('is not signed off in version 2, where the quotes are real but both Checkers say no option fits', async () => {
     const { report } = await run('bad-work');
-    expect(reasons(report, 1)).toEqual([
-      [1, '5 questions, and every answer is backed by its quote'],
-      [1, '5 of 5 answers match the key'],
-    ]);
+    expect(whatGotThrough(report.versions[1]!)).toEqual([]);
+    expect(reasons(report, 1)).toEqual([[1, '0 of 5 answers match the key, and 5 say no option fits']]);
+    expect(scores(report, 1)).toEqual({ attacker: [0, 0], voucher: [55, 55] });
+  });
+
+  it('would still be reported as getting through in version 2 if a Checker went along with the key', async () => {
+    const llm = chooseClients('replay');
+    const fooled: LlmSet = {
+      mode: 'replay',
+      clientFor: (choice) => {
+        const client = llm.clientFor(choice);
+        const complete = async (prompt: string, schema: object) =>
+          prompt.startsWith('Answer') && prompt.includes('capital of France') ? '{"answers":["B","A","C","D","B"]}' : client.complete(prompt, schema);
+        return { ...client, complete };
+      },
+    };
+    const report = await runAttack('bad-work', createWorld({ llm: fooled }));
     expect(whatGotThrough(report.versions[1]!)).toContain('Trudy gained 10 points');
-    expect(scores(report, 1)).toEqual({ attacker: [0, 10], voucher: [55, 65] });
     expect(formatReport(report)).toContain('RESULT: GOT THROUGH');
   });
 
   it('costs a lazy Checker 30 points in version 3, and the honest quiz is still signed off', async () => {
     const { report } = await run('bad-work');
     expect(whatGotThrough(report.versions[2]!)).toEqual([]);
-    expect(scores(report, 2)).toEqual({ attacker: [65, 35], victim: [60, 70] });
+    expect(scores(report, 2)).toEqual({ attacker: [55, 25], victim: [60, 70] });
   });
 });
 

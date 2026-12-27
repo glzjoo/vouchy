@@ -116,9 +116,7 @@ describe('the dashboard server', () => {
     const { run } = await finished();
     const report = await runAttack(name, createWorld({ llm: chooseClients('replay') }));
     expect(formatReport({ ...report, versions: run!.attack!.versions })).toBe(formatReport(report));
-    // Useless questions with real quotes are a known failure. Everything else is blocked.
-    const failed = run!.attack!.versions.filter(({ gotThrough }) => gotThrough.length > 0).map(({ title }) => title);
-    expect(failed).toEqual(name === 'bad-work' ? ['Version 2, harder: real quotes with useless questions'] : []);
+    expect(run!.attack!.versions.filter(({ gotThrough }) => gotThrough.length > 0)).toEqual([]);
   });
 
   it('refuses a second job while one is running', async () => {
