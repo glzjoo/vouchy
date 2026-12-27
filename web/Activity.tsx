@@ -2,9 +2,9 @@ import type { ActivityItem, ControlItem, MessageItem } from '../src/network/acti
 
 export function Activity({ items }: { items: ActivityItem[] }) {
   return (
-    <section className="activity" aria-labelledby="activity-title">
+    <aside className="activity" aria-labelledby="activity-title">
       <h2 id="activity-title" className="activity-title">
-        <span className="lettering">Live activity</span> <span>newest first</span>
+        <span className="lettering">Live activity</span> <span className="detail">newest first</span>
       </h2>
       {items.length === 0 && (
         <p className="p-4">Every signed message, choice and stop will show here, with its reason. Press Start task to see the first one.</p>
@@ -12,7 +12,7 @@ export function Activity({ items }: { items: ActivityItem[] }) {
       <ol className="activity-list" tabIndex={0} aria-label="Messages and decisions">
         {items.map((item) => (item.kind === 'message' ? <MessageRow key={item.id} item={item} /> : <ControlRow key={item.id} item={item} />))}
       </ol>
-    </section>
+    </aside>
   );
 }
 
@@ -22,18 +22,20 @@ function MessageRow({ item }: { item: MessageItem }) {
   const who = signatureValid ? sender : `Someone using the name ${sender}`;
   return (
     <li className={accepted ? 'entry' : 'entry entry-refused'}>
-      <Time at={at} />
       <p className="entry-title">{accepted ? `${sender} ${did}` : `${who} tried to ${triedTo}`}</p>
       <p>{reason}</p>
-      {accepted && signatureValid ? <p className="text-signed">{'\u2713'} Accepted, signature valid</p> : (
-        <p className="entry-marks">
-          <span className={accepted ? 'text-signed' : 'text-refused'}>{accepted ? '\u2713 Accepted' : '\u2717 Refused'}</span>
-          <span className={signatureValid ? 'text-signed' : 'text-refused'}>
-            {signatureValid ? '\u2713 Signature valid' : '\u2717 Signature not valid'}
-          </span>
-          {forgedBy && <span>Really signed by {forgedBy}</span>}
-        </p>
-      )}
+      <p className="entry-marks">
+        <Time at={at} />
+        {accepted && signatureValid ? <span className="text-signed">{'\u2713'} Accepted, signature valid</span> : (
+          <>
+            <span className={accepted ? 'text-signed' : 'text-refused'}>{accepted ? '\u2713 Accepted' : '\u2717 Refused'}</span>
+            <span className={signatureValid ? 'text-signed' : 'text-refused'}>
+              {signatureValid ? '\u2713 Signature valid' : '\u2717 Signature not valid'}
+            </span>
+            {forgedBy && <span>Really signed by {forgedBy}</span>}
+          </>
+        )}
+      </p>
     </li>
   );
 }
@@ -41,9 +43,9 @@ function MessageRow({ item }: { item: MessageItem }) {
 function ControlRow({ item: { at, action, agent } }: { item: ControlItem }) {
   return (
     <li className="entry entry-control">
-      <Time at={at} />
       <p className="entry-title">A person {action === 'stop' ? 'stopped' : 'resumed'} {agent ?? 'every agent'}</p>
       <p>{action === 'stop' ? 'The network refuses everything it sends, including work in progress.' : 'It can be hired again.'}</p>
+      <p className="entry-marks"><Time at={at} /></p>
     </li>
   );
 }

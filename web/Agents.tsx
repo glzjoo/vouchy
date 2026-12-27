@@ -33,7 +33,7 @@ export function Agents({ state, act, open }: Props) {
           <div key={kind} className="counter">
             <div className="counter-title">
               <h2 className="lettering">{title}</h2>
-              <p>{hiredBy}</p>
+              <p className="detail">{hiredBy}</p>
             </div>
             <ul>
               {agents.slice(0, rows).map((agent) => (

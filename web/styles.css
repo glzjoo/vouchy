@@ -6,7 +6,9 @@
 
 /* A classroom noticeboard: cream paper, blue ink, and a face for every agent.
    PlopUI letters the headings and sticker buttons. Everything else is in a font made for easy reading.
-   Sizes: 34px welcome, 28px scores, 22px headings, 18px what Vouchy says and names, 16px the rest. */
+   Sizes: 34px welcome, 24px scores and verdicts, 22px headings, 18px what Vouchy says and names,
+   16px the rest, and 14px muted for details such as times.
+   Yellow means "working now". Vouchy is the only other yellow thing. */
 @theme {
   --color-ink: var(--plop-ink);
   --color-text: var(--plop-ink-text);
@@ -30,10 +32,15 @@
   .plop-surface { @apply font-sans text-base text-text; line-height: 1.35; min-height: 100dvh; background: #f8f3e7; }
   .lettering { font: italic 900 22px/1.15 var(--plop-font-letter); @apply text-ink; }
 
+  .detail { @apply text-muted; font-size: 14px; }
+
   /* PlopUI's small button has 13px text. Ours is 16px, with less padding so it still fits the header. */
   .Sticker_sm .Sticker_label { font-size: 16px; text-transform: none; }
   .Sticker_sm .Sticker_face { padding: 8px 14px; }
   .taskbar .Sticker_label { font-size: 20px; }
+  /* The lettering is hard to read this small, so the attack buttons use the reading font, with the letters in a straight line. */
+  .attacks .Sticker_label { font: 700 16px/1.1 var(--font-sans); letter-spacing: 0; }
+  .attacks .Lettering_letter { transform: none; }
   .taskbar .Sticker_face { padding: 13px 22px; }
   .Sticker_root[aria-disabled='true'] { @apply cursor-not-allowed; }
   .Sticker_root[aria-disabled='true'] .Sticker_paper { filter: saturate(0.2); opacity: 0.6; }
@@ -47,7 +54,7 @@
   }
 
   .masthead { @apply flex flex-wrap items-center gap-3 bg-page px-5 pt-1.5 pb-2.5; border-bottom: 3px solid var(--color-ink); }
-  .mode { @apply mr-auto bg-marigold px-3 py-0.5; transform: rotate(-0.6deg); }
+  .mode { @apply mr-auto border-2 border-rule px-3 py-0.5; }
   .stop-controls { @apply flex gap-3; }
 
   /* Vouchy, what it says, and the main button. */
@@ -80,7 +87,7 @@
 
   /* Three teams, in the order the job passes them. */
   .counters { @apply grid gap-6 px-5 md:grid-cols-3; }
-  .counter { @apply relative bg-page; border: 2.5px solid var(--color-ink); border-radius: var(--plop-radius-box); box-shadow: 4px 5px 0 var(--plop-shadow); }
+  .counter { @apply relative bg-page; border: 2.5px solid var(--color-ink); border-radius: var(--plop-radius-box); }
   .counter-title { @apply flex items-baseline justify-between px-3 pt-1.5 pb-1; }
   .counter-reason { @apply border-t-2 border-dashed border-rule px-3 py-1; }
   .counter-reason p { @apply text-muted; font-size: 14px; }
@@ -137,8 +144,8 @@
   .entry-refused .entry-marks { @apply font-bold; }
   .entry-control { @apply bg-ink text-page; }
   .entry-title { @apply font-bold; }
-  .entry time { @apply float-right pl-3; }
-  .entry-marks { @apply flex flex-wrap gap-x-4; }
+  .entry-marks { @apply flex flex-wrap gap-x-3; font-size: 14px; }
+  .entry time { @apply font-normal tabular-nums; }
 
   /* The walkthrough. */
   .driver-popover { @apply max-w-sm bg-page p-4 font-sans text-text; border: 3px solid var(--color-ink); border-radius: var(--plop-radius-box); }
@@ -159,7 +166,7 @@
   .welcome p { @apply mb-3; }
   .welcome-example { @apply mb-5 flex flex-wrap gap-x-8 gap-y-3; }
   .welcome-example li { @apply flex items-center gap-3; }
-  .welcome-example strong { @apply text-refused; font-size: 28px; }
+  .welcome-example strong { @apply text-refused; font-size: 24px; }
   .welcome-buttons { @apply flex flex-wrap gap-3; }
   .welcome-buttons .button-quiet { @apply px-5 py-2 text-lg; }
   .dialog:has(.welcome) .lettering { font-size: 34px; }
