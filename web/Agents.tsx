@@ -1,3 +1,4 @@
+import { Avatar, AvatarStack } from '@plop-ui/react';
 import type { AgentView, DashboardState } from '../src/stage.ts';
 import type { TaskKind } from '../src/network/types.ts';
 import type { Act } from './Controls.tsx';
@@ -27,9 +28,8 @@ export function Agents({ state, act, open }: Props) {
         const hidden = agents.length - ROWS;
         return (
           <div key={kind} className="counter">
-            <h2 className="counter-title">
-              {title} <span className="counter-note">{hiredBy}</span>
-            </h2>
+            <h2 className="lettering">{title}</h2>
+            <p className="counter-note">{hiredBy}</p>
             <ul>
               {agents.slice(0, ROWS).map((agent) => (
                 <AgentRow
@@ -43,7 +43,12 @@ export function Agents({ state, act, open }: Props) {
               ))}
             </ul>
             {hire && agents.length < ROWS && <p className="counter-reason"><strong>Why:</strong> {hire.reason}</p>}
-            {hidden > 0 && <p className="counter-more">and {hidden} more new accounts</p>}
+            {hidden > 0 && (
+              <div className="counter-more">
+                <div aria-hidden="true"><AvatarStack names={agents.slice(ROWS, ROWS + 3).map((agent) => agent.name)} /></div>
+                <p>{hidden} more accounts</p>
+              </div>
+            )}
           </div>
         );
       })}
@@ -66,28 +71,37 @@ function AgentRow({ agent, hired, showChange, act, open }: RowProps) {
   const change = showChange ? score - scoreBefore : 0;
   return (
     <li className={`agent ${working ? 'agent-working' : ''} ${stopped ? 'agent-stopped' : ''}`}>
-      <div className="agent-score">
-        <span className="score">{points(score)}</span>
-        <span className="sr-only"> points</span>
-        {change !== 0 && <span className={change > 0 ? 'text-signed' : 'text-refused'}>{signed(change)}</span>}
-      </div>
-      <div className="min-w-0">
+      <Face name={name} />
+      <div className="agent-line">
         <button className="agent-name" onClick={() => open(agentId)}>{name}</button>
-        <p className="agent-line">
-          {stopped ? 'Stopped by a person' : working ? `Working on task ${openTask}` : hired ? 'Chosen for this job' : trustOf(agent)}
+        {change !== 0 && <strong className={change > 0 ? 'text-signed' : 'text-refused'}>{signed(change)}</strong>}
+        <span className="score">{points(score)}<span className="sr-only"> points</span></span>
+      </div>
+      <div className="agent-line">
+        <p className="mr-auto">
+          {stopped ? 'Stopped' : working ? `Working on task ${openTask}` : hired ? 'Chosen for this job' : trustOf(agent)}
         </p>
+        {/* The full name, "Stop Reader", is there for screen readers and for tests. */}
         <button className="button-small" onClick={() => act(`agents/${agentId}/${command.toLowerCase()}`)}>
-          {command} {name}
+          {command}<span className="sr-only"> {name}</span>
         </button>
       </div>
     </li>
   );
 }
 
+/**
+ * A doodle drawn from the name. It is decoration: only the ID and the signature prove who an agent is.
+ * PlopUI picks the face from the text it gets. With ", Vouchy" added, Reader and Reader B stop looking alike.
+ */
+export function Face({ name, size = 'sm' }: { name: string; size?: 'sm' | 'lg' }) {
+  return <div className="face" aria-hidden="true"><Avatar name={`${name}, Vouchy`} size={size} /></div>;
+}
+
 function trustOf({ founding, vouchedBy, vouchLost }: AgentView): string {
   if (founding) return 'Founding member';
-  if (vouchedBy) return `${vouchedBy} vouches for it`;
-  return vouchLost ? 'Its voucher lost points' : 'Nobody vouches for it';
+  if (vouchedBy) return `Vouched by ${vouchedBy}`;
+  return vouchLost ? 'Voucher lost points' : 'No voucher';
 }
 
 /** A real minus sign, which is easier to see than a hyphen. */
@@ -110,7 +124,10 @@ export function AgentDetails({ agent, close }: { agent: AgentView; close: () => 
   ];
   return (
     <Dialog title={agent.name} close={close}>
-      <p>{agent.description}</p>
+      <div className="profile">
+        <Face name={agent.name} size="lg" />
+        <p>{agent.description}</p>
+      </div>
       <dl className="facts">
         {facts.map(([label, value]) => (
           <div key={label}>

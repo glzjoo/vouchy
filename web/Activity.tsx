@@ -1,13 +1,17 @@
+import { Buddy } from '@plop-ui/react';
 import type { ActivityItem, ControlItem, MessageItem } from '../src/network/activity.ts';
 
 export function Activity({ items }: { items: ActivityItem[] }) {
   return (
     <section className="activity" aria-labelledby="activity-title">
       <h2 id="activity-title" className="activity-title">
-        Live activity <span className="counter-note">newest first</span>
+        <span className="lettering">Live activity</span> <span>newest first</span>
       </h2>
       {items.length === 0 && (
-        <p className="p-4">Every signed message, choice and stop will show here, with its reason. Press Start task to see the first one.</p>
+        <div className="activity-empty">
+          <Buddy mood="preview" />
+          <p>Every signed message, choice and stop will show here, with its reason. Press Start task to see the first one.</p>
+        </div>
       )}
       <ol className="activity-list" tabIndex={0} aria-label="Messages and decisions">
         {items.map((item) => (item.kind === 'message' ? <MessageRow key={item.id} item={item} /> : <ControlRow key={item.id} item={item} />))}

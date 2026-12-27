@@ -12,7 +12,7 @@ export function Dialog({ title, close, children }: { title: string; close: () =>
   return (
     <dialog ref={ref} className="dialog" aria-label={title} onCancel={close}>
       <div className="dialog-top">
-        <h2 className="dialog-title">{title}</h2>
+        <h2 className="lettering">{title}</h2>
         <button className="button-small" onClick={close}>Close</button>
       </div>
       <div className="dialog-body" tabIndex={0} role="region" aria-label={`${title}, details`}>{children}</div>

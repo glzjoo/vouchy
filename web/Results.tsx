@@ -1,31 +1,47 @@
+import { Buddy, StickyNote } from '@plop-ui/react';
 import { useState } from 'react';
 import type { AttackResult, QuizResult, Run } from '../src/stage.ts';
-import { points, signed } from './Agents.tsx';
+import { Face, points, signed } from './Agents.tsx';
 import { RUN_NAMES, RunButton, type Act } from './Controls.tsx';
 import { Dialog } from './Dialog.tsx';
 
 const ATTACKS = [
-  { name: 'impersonation', label: 'Run impersonation' },
-  { name: 'fake-reviews', label: 'Run fake reviews' },
-  { name: 'bad-work', label: 'Run bad work' },
-];
+  { name: 'impersonation', label: 'Run impersonation', tone: 'mustard', plan: 'A bad agent resends real messages, then hands in work under the name of Reader B.' },
+  { name: 'fake-reviews', label: 'Run fake reviews', tone: 'mint', plan: '20 accounts with one owner praise each other. Then 20 more try it with 20 different owners.' },
+  { name: 'bad-work', label: 'Run bad work', tone: 'pink', plan: 'An agent earns some trust, then hands in invented quotes and a wrong answer key.' },
+] as const;
 
 export function Results({ run, act }: { run: Run | null; act: Act }) {
   const running = run?.status === 'running';
   return (
     <section className="results" aria-label="Attacks and results">
       <div className="attack-buttons">
-        <h2 className="results-title">Attack the network</h2>
+        <h2 className="lettering mr-auto">Attack the network</h2>
         {ATTACKS.map(({ name, label }) => (
-          <RunButton key={name} label={label} path={`attacks/${name}`} running={running} act={act} />
+          <RunButton key={name} label={label} path={`attacks/${name}`} running={running} act={act} variant="mustard" />
         ))}
       </div>
       {run?.attack && <AttackSummary name={RUN_NAMES[run.name]} attack={run.attack} />}
       {run?.quiz && <QuizSummary quiz={run.quiz} />}
-      {!run?.attack && !run?.quiz && (
-        <p>{running ? 'The result will show here.' : 'Each attack starts from a clean network, then shows what was tried and every score before and after.'}</p>
-      )}
+      {!run?.attack && !run?.quiz && (running ? <Waiting /> : <AttackPlans />)}
     </section>
+  );
+}
+
+function Waiting() {
+  return (
+    <div className="waiting">
+      <Buddy mood="thinking" />
+      <p>The result will show here.</p>
+    </div>
+  );
+}
+
+function AttackPlans() {
+  return (
+    <div className="plans">
+      {ATTACKS.map(({ name, tone, plan }) => <StickyNote key={name} tone={tone} tilt={0}>{plan}</StickyNote>)}
+    </div>
   );
 }
 
@@ -37,17 +53,9 @@ function AttackSummary({ name, attack }: { name: string; attack: AttackResult })
         {attack.versions.map(({ title, scores, gotThrough }) => (
           <div key={title}>
             <h3 className="version-title"><Verdict gotThrough={gotThrough} /> {title}</h3>
-            <table className="scores">
-              <tbody>
-                {scores.map(({ name, before, after }) => (
-                  <tr key={name}>
-                    <th scope="row">{name}</th>
-                    <td><strong>{points(before)}</strong> before</td>
-                    <td><strong>{points(after)}</strong> after</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ul className="scores">
+              {scores.map((change) => <ScoreChange key={change.name} {...change} />)}
+            </ul>
           </div>
         ))}
       </div>
@@ -58,6 +66,24 @@ function AttackSummary({ name, attack }: { name: string; attack: AttackResult })
         </Dialog>
       )}
     </>
+  );
+}
+
+function ScoreChange({ name, before, after }: AttackResult['versions'][number]['scores'][number]) {
+  const change = after - before;
+  return (
+    <li>
+      <Face name={name} />
+      <div>
+        <p>{name}</p>
+        <p className="score-change">
+          <span className="sr-only">before </span>{points(before)}
+          <span aria-hidden="true" className="score-arrow">{'\u2192'}</span>
+          <span className="sr-only">, after </span>{points(after)}
+          {change === 0 ? <small>no change</small> : <strong className={change < 0 ? 'text-refused' : 'text-signed'}>{signed(change)}</strong>}
+        </p>
+      </div>
+    </li>
   );
 }
 
@@ -109,7 +135,7 @@ function QuizSummary({ quiz: { questions, flagged, reason } }: { quiz: QuizResul
       <div className="mb-2">
         <h3 className="version-title">Ana&apos;s quiz: {reason}</h3>
         <ol className="question-list">
-          {questions.slice(0, 2).map(({ question }) => <li key={question}>{question}</li>)}
+          {questions.map(({ question }) => <li key={question}>{question}</li>)}
         </ol>
       </div>
       <button className="button-small" onClick={() => setOpen(true)}>Open quiz</button>

@@ -18,9 +18,11 @@
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "6.0.0",
-    "@fontsource/zilla-slab": "6.0.0",
+    "@plop-ui/fonts": "0.5.1",
+    "@plop-ui/react": "0.17.0",
     "@tailwindcss/vite": "4.3.5",
     "@vitejs/plugin-react": "6.4.0",
+    "driver.js": "1.14.0",
     "express": "5.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

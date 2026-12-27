@@ -1,4 +1,6 @@
+import { Button, WordSticker, type ButtonVariant } from '@plop-ui/react';
 import type { DashboardState } from '../src/stage.ts';
+import { startTour } from './tour.ts';
 
 export type Act = (path: string) => Promise<void>;
 
@@ -12,13 +14,16 @@ export const RUN_NAMES = {
 export function Header({ mode, act }: { mode: DashboardState['mode']; act: Act }) {
   return (
     <header className="masthead">
-      <h1 className="wordmark">Vouchy</h1>
+      <h1><WordSticker size={36} tilt={-2}>Vouchy</WordSticker></h1>
       <p className="mode">
         <strong>{mode === 'replay' ? 'Replay mode' : 'Live mode'}</strong>
         {mode === 'replay' ? ': recorded AI answers, no API key' : ': calling the AI models now'}
       </p>
-      <button className="button button-stop" onClick={() => act('stop-all')}>Stop all agents</button>
-      <button className="button button-on-ink" onClick={() => act('reset')}>Reset demo</button>
+      <Button size="sm" tilt={0} variant="periwinkle" onClick={(event) => startTour(event.currentTarget)}>Show me around</Button>
+      <div className="stop-controls">
+        <Button size="sm" tilt={0} variant="tomato" onClick={() => act('stop-all')}>Stop all agents</Button>
+        <Button size="sm" tilt={0} variant="plain" onClick={() => act('reset')}>Reset demo</Button>
+      </div>
     </header>
   );
 }
@@ -27,7 +32,7 @@ export function TaskBar({ state, problem, act }: { state: DashboardState; proble
   const running = state.run?.status === 'running';
   return (
     <section className="taskbar" aria-label="Task">
-      <RunButton label="Start task" path="start" running={running} act={act} main />
+      <RunButton label="Start task" path="start" running={running} act={act} variant="ink" />
       <p role="status" className={problem ? 'text-refused' : ''}>{problem ?? describe(state)}</p>
     </section>
   );
@@ -38,15 +43,24 @@ interface RunButtonProps {
   path: string;
   running: boolean;
   act: Act;
-  main?: boolean;
+  variant: ButtonVariant;
 }
 
-/** Can't be pressed while something runs. It uses aria-disabled because `disabled` would drop the keyboard focus. */
-export function RunButton({ label, path, running, act, main = false }: RunButtonProps) {
+/**
+ * Can't be pressed while something runs. It uses aria-disabled because `disabled` would drop the keyboard focus.
+ * PlopUI ignores aria-disabled as a prop, so it is set on the button itself after each render.
+ */
+export function RunButton({ label, path, running, act, variant }: RunButtonProps) {
   return (
-    <button className={`button ${main ? 'button-main' : ''}`} aria-disabled={running} onClick={() => !running && act(path)}>
+    <Button
+      ref={(button) => { button?.setAttribute('aria-disabled', String(running)); }}
+      size="sm"
+      tilt={0}
+      variant={variant}
+      onClick={() => !running && act(path)}
+    >
       {label}
-    </button>
+    </Button>
   );
 }
 
