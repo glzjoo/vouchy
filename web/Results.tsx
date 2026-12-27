@@ -33,7 +33,7 @@ export function AttackBar({ run, act }: { run: Run | null; act: Act }) {
       <ul className="attack-columns">
         {ATTACKS.map(({ name, label, plan }) => (
           <li key={name}>
-            {showPlans && <StickyNote tilt={0}>{plan}</StickyNote>}
+            {showPlans && <StickyNote role="note" tilt={0}>{plan}</StickyNote>}
             <RunButton label={label} path={`attacks/${name}`} running={running} act={act} variant="plain" />
           </li>
         ))}

@@ -17,7 +17,7 @@
   --color-rule: var(--plop-periwinkle);
   --color-marigold: var(--plop-mustard);
   /* Darker than PlopUI's green and red, so small text is readable on every paper colour. */
-  --color-signed: #1d6a40;
+  --color-signed: #175a35;
   --color-refused: #8f2a17;
   --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
 }
@@ -45,16 +45,18 @@
   .Sticker_root[aria-disabled='true'] { @apply cursor-not-allowed; }
   .Sticker_root[aria-disabled='true'] .Sticker_paper { filter: saturate(0.2); opacity: 0.6; }
 
-  /* Page frame. On a wide screen it fills the window, and only the activity list scrolls. */
+  /* Page frame. On a wide screen it fills the window, and only the activity list scrolls.
+     The work area stops growing at 1240px, and the activity gets the rest. */
   .dashboard { @apply grid; }
   .workspace { @apply flex min-w-0 flex-col; }
   @media (min-width: 1100px) {
-    .dashboard { height: 100dvh; min-height: 640px; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 384px; }
+    .dashboard { height: 100dvh; min-height: 640px; grid-template: auto minmax(0, 1fr) / minmax(0, 1240px) minmax(384px, 1fr); }
     .masthead { grid-column: 1 / -1; }
   }
 
   .masthead { @apply flex flex-wrap items-center gap-3 bg-page px-5 pt-1.5 pb-2.5; border-bottom: 3px solid var(--color-ink); }
-  .mode { @apply mr-auto border-2 border-rule px-3 py-0.5; }
+  .mode { @apply mr-auto border-2 border-rule px-3 py-0.5; border-radius: var(--plop-radius-box); }
+  .masthead-buttons { @apply flex flex-wrap gap-3; }
   .stop-controls { @apply flex gap-3; }
 
   /* Vouchy, what it says, and the main button. */
@@ -123,8 +125,8 @@
   .score-change { @apply flex items-baseline gap-1.5 font-bold whitespace-nowrap tabular-nums; }
   .score-change small { @apply font-normal text-muted; font-size: 14px; }
 
-  /* The same three columns as the agents. In a short window it stays at the bottom. */
-  .attacks { @apply px-5 pt-3 pb-3; }
+  /* The same three columns as the agents. With a result above it, it stays at the bottom of a short window. */
+  .attacks { @apply px-5 pt-6 pb-3; }
   .attack-columns { @apply mt-1 grid gap-x-6 gap-y-4 md:grid-cols-3; }
   .attack-columns li { @apply flex flex-col items-start gap-2; }
   /* With a result above it, the heading moves beside the buttons to save a line. */
@@ -132,13 +134,15 @@
     .attacks-row { @apply flex items-center justify-between pt-2; }
     .attacks-row .attack-columns { @apply mt-0 flex; }
   }
-  .attack-columns .Cards_sticky { --note: var(--color-page); @apply mt-3 w-full flex-1 px-4 pt-5 pb-3; min-height: 0; }
+  .attack-columns .Cards_sticky { --note: color-mix(in srgb, var(--plop-paper-back) 70%, var(--color-page)); @apply mt-3 w-full flex-1 px-4 pt-5 pb-3; min-height: 0; }
   .Cards_stickyBody { font: 400 16px/1.35 var(--font-sans); letter-spacing: 0; }
   .stamp { @apply inline-block justify-self-start border-current bg-page px-2 whitespace-nowrap; font: italic 900 24px/1.25 var(--plop-font-letter); border-width: 3px; border-radius: var(--plop-radius-box); transform: rotate(-2deg); }
 
-  .activity { @apply flex min-h-0 flex-col bg-page; border-left: 3px solid var(--color-ink); }
+  .activity { @apply flex min-h-0 flex-col bg-page; border-top: 3px solid var(--color-ink); }
+  @media (min-width: 1100px) { .activity { border-top: 0; border-left: 3px solid var(--color-ink); } }
   .activity-title { @apply flex items-baseline justify-between border-b-2 border-rule px-4 py-2; }
   .activity-list { @apply min-h-0 flex-1 overflow-y-auto; overflow-anchor: none; }
+  @media (max-width: 1099px) { .activity-list { max-height: 60dvh; } }
   .entry { @apply border-b-2 border-dashed border-rule px-4 py-2 break-words; }
   .entry-refused { background: color-mix(in srgb, var(--plop-bubblegum) 32%, var(--plop-paper)); box-shadow: inset 6px 0 var(--plop-tomato); }
   .entry-refused .entry-marks { @apply font-bold; }
@@ -191,7 +195,11 @@
     .agent { @apply py-px; }
     .versions { @apply py-1; }
     .version { @apply py-0.5; }
-    .attacks { @apply mt-auto pt-1; }
+    .attacks-row { @apply mt-auto pt-1; }
+    .results { @apply pt-1.5; }
+    .scores { @apply leading-tight; }
+    /* Four agents and three versions leave less room, so that reason gets two lines. */
+    .workspace:has(.version:nth-child(3)) .counter:has(.agent:nth-child(4)) .counter-reason p { @apply line-clamp-2; }
   }
 }
 
