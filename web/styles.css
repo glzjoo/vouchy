@@ -216,7 +216,44 @@
 @layer components {
   @media (max-width: 767px) {
     .mode { font-size: 14px; }
-    .speech > p { text-wrap: wrap; }
+    .taskbar { @apply pb-4; }
+    .speech > p { text-wrap: wrap; max-height: none; }
+    /* One row for each agent, with the score and the button at the end. */
+    .agent { @apply pt-0 pb-1.5; grid-template-columns: 38px minmax(0, 1fr) auto auto; }
+    .agent-line { @apply contents; }
+    .agent-name { justify-self: start; text-align: left; }
+    .agent-state { grid-column: 2; grid-row: 2; }
+    .score, .agent .button-small { grid-row: 1 / span 2; }
+    .score { grid-column: 3; justify-self: end; }
+    .agent .button-small { grid-column: 4; }
+    /* A change goes under the score. */
+    .agent-change { grid-column: 3; grid-row: 2; justify-self: end; }
+    .agent-change + .score { grid-row: 1; }
+    /* A result goes right under what Vouchy says, and the next attack under that. The agents follow. */
+    .results:has(.waiting) { @apply hidden; }
+    .workspace:has(.card) .counters { @apply pb-5; order: 1; }
+    .attacks-row { @apply pt-4 pb-5; }
+    .attacks-row .attack-columns { @apply flex flex-wrap gap-x-3 gap-y-2; }
+  }
+  /* The logo shares its row with "Show me around", then the mode, then the two controls. */
+  @media (max-width: 519px) {
+    .masthead { @apply gap-y-2; }
+    .masthead h1 { @apply mr-auto; }
+    .masthead-buttons { @apply contents; }
+    .mode { order: 1; }
+    .stop-controls { order: 2; }
+    .welcome-buttons { @apply grid; }
+  }
+  @media (max-width: 359px) {
+    .masthead { @apply gap-x-1 px-3; }
+    .taskbar { @apply px-3; }
+  }
+  @media (max-width: 1239px) {
+    .hired-tick { left: 30px; }
+  }
+  /* Narrow columns, so one long reason doesn't stretch all three. The live activity always has the whole reason. */
+  @media (min-width: 768px) and (max-width: 1239px) {
+    .counter-reason p { @apply line-clamp-4; }
   }
   /* Three narrow columns: "hired by" goes under the team's name. */
   @media (min-width: 768px) and (max-width: 899px) {

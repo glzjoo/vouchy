@@ -80,7 +80,7 @@ function AgentRow({ agent, hired, showChange, act, open }: RowProps) {
       {hired && <span className="hired-tick"><span aria-hidden="true">{'\u2713'}</span><span className="sr-only">Chosen for this job</span></span>}
       <div className="agent-line">
         <button className="agent-name" onClick={() => open(agentId)}>{name}</button>
-        {change !== 0 && <strong className={change > 0 ? 'text-signed' : 'text-refused'}>{signed(change)}</strong>}
+        {change !== 0 && <strong className={`agent-change ${change > 0 ? 'text-signed' : 'text-refused'}`}>{signed(change)}</strong>}
         <span className="score">{points(score)}<span className="sr-only"> points</span></span>
       </div>
       <div className="agent-line">
