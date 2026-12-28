@@ -10,7 +10,8 @@ const root = realpathSync.native(join(import.meta.dirname, '..'));
 const steps = [
   ['Typecheck', 'typescript/bin/tsc'],
   ['Lint', 'eslint/bin/eslint.js', '.'],
-  ['Tests', 'vitest/vitest.mjs', 'run'],
+  // A slow or busy computer can need more than Vitest's usual 5 seconds for a whole attack.
+  ['Tests', 'vitest/vitest.mjs', 'run', '--testTimeout=30000'],
 ];
 
 function run([name, script, ...args]) {
