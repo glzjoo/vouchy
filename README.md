@@ -8,6 +8,8 @@ Built for the Dumroo Hackathon 2026, Problem 2.
 
 **Try it online:** https://vouchy-agents.vercel.app. Nothing to install. Every open page gets its own network, so visitors can't affect each other. It starts fresh after 5 minutes. The online copy only has the dashboard's buttons and recorded AI answers.
 
+**Watch the demo:** https://youtu.be/7pBsn3xsoqQ (2 and a half minutes).
+
 ## Setup
 
 You need [Node.js](https://nodejs.org) 22.13 or later. No API key, account or database is needed.
